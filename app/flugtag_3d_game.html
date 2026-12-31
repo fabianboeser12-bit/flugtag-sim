@@ -559,6 +559,7 @@
   .sec-meta { font-weight: 500; color: var(--ink-3, #7A828F); letter-spacing: 0.04em; text-transform: none; }
 
   .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .preset-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .preset-chip {
     background: var(--surface, #FAF8F4);
     border: 1px solid var(--rule, #D6D0C4);
@@ -1182,7 +1183,7 @@
 
   <div class="garage-body">
     <div>
-      <div class="sec-label"><span><span class="sec-num">01</span>CRAFT ARCHETYPE</span><span class="sec-meta">8 Presets</span></div>
+      <div class="sec-label"><span><span class="sec-num">01</span>CRAFT ARCHETYPE</span><span class="sec-meta">9 Presets</span></div>
       <div class="preset-grid" id="presetGrid"></div>
     </div>
 
@@ -1244,7 +1245,13 @@
     </div>
 
     <div>
-      <div class="sec-label"><span><span class="sec-num">06</span>HARBOR WIND</span><span class="sec-meta" id="lblWindHint">Headwind aids lift</span></div>
+      <div class="sec-label"><span><span class="sec-num">06</span>HARBOR VENUE &amp; WIND</span><span class="sec-meta" id="lblWindHint">22.0°C · ρ 1.186</span></div>
+      <select class="g-select" id="selVenue" style="margin-bottom:7px;">
+        <option value="long_beach">Long Beach 2013 WR (20 ft · 6.10 m)</option>
+        <option value="std_us_28">Standard US Pier (28 ft · 8.50 m)</option>
+        <option value="miami_bayfront_22">Miami Bayfront '27 (22 ft · 6.71 m · 29.5°C)</option>
+        <option value="miami_bayfront_28">Miami Bayfront '27 (28 ft · 8.53 m · 29.5°C)</option>
+      </select>
       <div class="two-col">
         <div class="ctrl-row">
           <div class="ctrl-row-top"><span>Headwind</span><span id="valHeadwind">+2.5 m/s</span></div>
@@ -1521,8 +1528,10 @@ const CREW_ARCHETYPES = {
 };
 
 const VENUES = {
-  long_beach:  { name: 'Long Beach 2013 WR', H_ramp: 6.10, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 0.0, crosswind_ms: 0.0, pier_updraft_ms: 0.35, updraft_decay_x: 90.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 22.0, RH: 0.65, P_Pa: 101325.0 },
-  std_us_28:   { name: 'Standard US 28-ft',  H_ramp: 8.50, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.0, wind_dir_deg: 0.0, crosswind_ms: 0.0, pier_updraft_ms: 0.00, updraft_decay_x: 80.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 20.0, RH: 0.60, P_Pa: 101325.0 }
+  long_beach:        { name: 'Long Beach 2013 WR',               H_ramp: 6.10, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 0.0,  crosswind_ms: 0.0, pier_updraft_ms: 0.35, updraft_decay_x: 90.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 22.0, RH: 0.65, P_Pa: 101325.0 },
+  std_us_28:         { name: 'Standard US 28-ft',                H_ramp: 8.50, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.0, wind_dir_deg: 0.0,  crosswind_ms: 0.0, pier_updraft_ms: 0.00, updraft_decay_x: 80.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 20.0, RH: 0.60, P_Pa: 101325.0 },
+  miami_bayfront_22: { name: 'Miami Bayfront Park (22 ft USCG)', H_ramp: 6.71, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 10.0, crosswind_ms: 0.0, pier_updraft_ms: 0.15, updraft_decay_x: 75.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 29.5, RH: 0.75, P_Pa: 101500.0 },
+  miami_bayfront_28: { name: 'Miami Bayfront Park (28 ft Pier)', H_ramp: 8.53, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 10.0, crosswind_ms: 0.0, pier_updraft_ms: 0.15, updraft_decay_x: 75.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 29.5, RH: 0.75, P_Pa: 101500.0 }
 };
 
 function makeDefaultCraft(overrides) {
@@ -1547,7 +1556,7 @@ function makeDefaultCraft(overrides) {
   }, overrides);
 }
 
-// 3. All 8 Curated Presets (exact v1.1 calibration anchors)
+// 3. All 9 Curated Presets (v1.1 calibration anchors + Miami 2027 Optimal Contender)
 const PRESETS = [
   {
     id: 'chicken_whisperers', shortName: '1. Chicken Whisperers', tag: '2013 WR · Flying Wing',
@@ -1724,6 +1733,93 @@ const PRESETS = [
       gear_mode: 'detachable_dolly', m_cart: 10.0, wheelbase: 1.60, front_axle_x_from_cg: 0.80,
       gear_height: 0.85, wheel_radius: 0.20, mu_roll: 0.012, x_cart_stop: 0.65,
       hull_bottom_z_b: 0.45, hull_nose_x_b: 1.40, hull_tail_x_b: -3.50
+    })
+  },
+  {
+    id: 'biscayne_manta_2027',
+    shortName: "9. Biscayne Manta-27 (Miami '27)",
+    tag: 'Miami 2027 Optimal · Carbon Wing · 65/35 Split Winglets · 22 ft Humid Pier',
+    venue: 'miami_bayfront_22',
+    crewTier: 'varsity_athletes',
+    creativityBase: 9.5,
+    crewOverride: {
+      name: 'Miami Rehearsed 4-Crew', num_pushers: 4,
+      F0_ind: 740.0, v0_ind: 8.9, crew_skill_sync: 0.88, fatigue_tau_s: 13.5,
+      mu_shoe: 1.05, pusher_mass_kg: 80.0, hill_curvature: 0.0,
+      x_rel: -0.20, d_rel: 0.75, z_push_b: 0.35, x_push_b: -0.85,
+      lip_heave_impulse: false
+    },
+    pilotMode: 'water_flare',
+    craft: makeDefaultCraft({
+      id: 'biscayne_manta_2027',
+      name: 'Biscayne Manta-27 (Miami 2027 Optimal)',
+      tag: 'Miami 2027 · Carbon/Al Flying Wing',
+      livery: '#232933',
+      layout: 'flying_wing',
+      visual_style: 'flying_wing',
+      span: 8.5,
+      root_chord: 2.35,
+      tip_chord: 1.1,
+      sweep_deg: 26.0,
+      dihedral_deg: 2.0,
+      incidence_deg: 9.5,
+      washout_deg: -4.5,
+      trim_deg: 4.5,
+      airfoil_id: 'reflex_flying_wing',
+      wing_x_root_c4: 0.76,
+      wing_z_root: -0.32,
+      winglet_height_m: 1.0,
+      split_winglets: true,
+      is_biplane: false,
+      is_tandem: false,
+      tail_type: 'none',
+      S_t: 0.0,
+      AR_t: 4.5,
+      tail_incidence_deg: 0.0,
+      tail_x_ac: -3.4,
+      tail_z_ac: -0.3,
+      eta_t: 0.9,
+      tail_airfoil_id: 'naca_0012',
+      elevator_max_deg: 0.0,
+      control_cf_c: 0.3,
+      elevon_max_deg: 22.0,
+      m_airframe: 29.1,
+      m_pilot: 63.5,
+      m_wing_half: 10.95,
+      x_cg_S: 0.0726,
+      z_cg_S: 0.14,
+      Iyy: 66.45,
+      pilot_posture: 'crouched',
+      pilot_weight_shift_max: 0.2,
+      control_mode: 'elevon',
+      fuselage_archetype: 'minimal_boom',
+      fuselage_Sx: 0.1763,
+      fuselage_CDx: 0.17,
+      fuselage_Sz: 0.34,
+      fuselage_CDz: 0.9,
+      fuselage_vol: 0.12,
+      fuselage_L_over_D: 4.8,
+      fuselage_width: 0.55,
+      pilot_Sx: 0.2,
+      pilot_CDx: 0.76,
+      pilot_Sz: 0.45,
+      pilot_CDz: 1.1,
+      fixed_gear_CDA: 0.0,
+      material_id: 'carbon_mylar',
+      bracing_type: 'none',
+      spar_reinforcement: 1.15,
+      gear_mode: 'detachable_dolly',
+      m_cart: 12.0,
+      wheelbase: 1.45,
+      front_axle_x_from_cg: 0.725,
+      gear_height: 1.75,
+      wheel_radius: 0.25,
+      mu_roll: 0.009,
+      x_cart_stop: 0.2,
+      cart_snag_factor: 0.0,
+      hull_bottom_z_b: 0.45,
+      hull_nose_x_b: 1.325,
+      hull_tail_x_b: -2.21
     })
   }
 ];
@@ -3208,6 +3304,7 @@ function estimateWingMassHalf(c) {
 const gameState = {
   mode: 'garage', // 'garage' | 'running' | 'scorecard' | 'orbit_inspect'
   presetId: 'chicken_whisperers',
+  venueId: 'long_beach',
   craft: null,
   baseCraft: null,
   crew: null,
@@ -3442,7 +3539,7 @@ let windsockPivot = null;
 let windsockCone = null;
 const crowdSpectators = [];
 
-function buildPier(H_ramp) {
+function buildPier(H_ramp, venueSubtitle = 'LONG BEACH HARBOR') {
   while (pierGroup.children.length > 0) pierGroup.remove(pierGroup.children[0]);
   crowdSpectators.length = 0;
 
@@ -3520,7 +3617,7 @@ function buildPier(H_ramp) {
   }
   const archSign = new THREE.Mesh(
     new THREE.BoxGeometry(0.38, 1.35, 7.2),
-    new THREE.MeshStandardMaterial({ map: makeBannerTexture('FLUGTAG 3D', 'LONG BEACH HARBOR', '#14181F', '#D42A1E'), roughness: 0.48 })
+    new THREE.MeshStandardMaterial({ map: makeBannerTexture('FLUGTAG 3D', venueSubtitle, '#14181F', '#D42A1E'), roughness: 0.48 })
   );
   archSign.position.set(-25.0, H_ramp + 4.8, 0);
   pierGroup.add(archSign);
@@ -3824,8 +3921,106 @@ const CRAFT_LIVERIES = {
   flying_couch:          { wing: '#B5522A', accent: '#EDE6D6' }, // Terracotta Rust + Linen
   featherweight_origami: { wing: '#D6C5A8', accent: '#C8281E' }, // Kraft Timber/Foam + Red Trim
   tandem_dragonfly:      { wing: '#285F43', accent: '#E0A438' }, // Aviation Pine + Warm Brass
-  carbon_albatross:      { wing: '#2E3642', accent: '#D42A1E' }  // Raw Matte Carbon + Signal Red
+  carbon_albatross:      { wing: '#2E3642', accent: '#D42A1E' }, // Raw Matte Carbon + Signal Red
+  biscayne_manta_2027:   { wing: '#232933', accent: '#D42A1E', ivory: '#F4F1EA' } // Matte Carbon + Warm Ivory + Signal Red
 };
+
+function buildSweptPanelBand(halfSpan, rootC, tipC, sweepDeg, fStart, fEnd, etaStart, etaEnd, thickness, sideSign, mat) {
+  const swTip = Math.tan(sweepDeg * DEG) * halfSpan;
+  const y0 = etaStart * halfSpan, y1 = etaEnd * halfSpan;
+  const c0 = rootC + etaStart * (tipC - rootC);
+  const c1 = rootC + etaEnd * (tipC - rootC);
+  const le0 = 0.25 * c0 - swTip * etaStart;
+  const le1 = 0.25 * c1 - swTip * etaEnd;
+
+  const shape = new THREE.Shape();
+  shape.moveTo(le0 - fStart * c0, y0);
+  shape.lineTo(le0 - fEnd * c0, y0);
+  shape.lineTo(le1 - fEnd * c1, y1);
+  shape.lineTo(le1 - fStart * c1, y1);
+  shape.closePath();
+
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  if (sideSign > 0) {
+    geo.rotateX(Math.PI / 2);
+    geo.translate(0, thickness * 0.5, 0);
+  } else {
+    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, -thickness * 0.5, 0);
+  }
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+function buildSplitWingletAssembly(tipC, wh, wingThick, sideSign, ivoryMat, redMat, carbonMat) {
+  const grp = new THREE.Group();
+  const hUp = 0.65 * wh; // +65% above wingtip
+  const hDn = 0.35 * wh; // -35% below wingtip
+  const wThick = 0.055;
+
+  const extrudePlate = (pts, depth, mat) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) sh.lineTo(pts[i][0], pts[i][1]);
+    sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false });
+    g.translate(0, 0, -depth * 0.5);
+    const m = new THREE.Mesh(g, mat);
+    m.castShadow = true;
+    m.receiveShadow = true;
+    return m;
+  };
+
+  // Upper 65% swept winglet fin (Warm Ivory body + Signal Red rudder trailing edge)
+  const upperGrp = new THREE.Group();
+  upperGrp.rotation.x = sideSign * 0.09; // ~5 deg outward cant
+  upperGrp.add(extrudePlate([
+    [0.24 * tipC, 0.0],
+    [-0.75 * tipC, 0.0],
+    [-0.82 * tipC, hUp],
+    [-0.22 * tipC, hUp]
+  ], wThick, ivoryMat));
+  upperGrp.add(extrudePlate([
+    [-0.48 * tipC, 0.05],
+    [-0.76 * tipC, 0.05],
+    [-0.82 * tipC, hUp - 0.02],
+    [-0.60 * tipC, hUp - 0.02]
+  ], wThick + 0.016, redMat));
+  grp.add(upperGrp);
+
+  // Lower 35% ventral winglet fin (Matte Carbon body + Warm Ivory LE stripe + Signal Red rudder)
+  const lowerGrp = new THREE.Group();
+  lowerGrp.rotation.x = -sideSign * 0.07; // ~4 deg outward ventral cant
+  lowerGrp.add(extrudePlate([
+    [0.20 * tipC, 0.0],
+    [-0.75 * tipC, 0.0],
+    [-0.78 * tipC, -hDn],
+    [-0.10 * tipC, -hDn]
+  ], wThick, carbonMat));
+  lowerGrp.add(extrudePlate([
+    [0.18 * tipC, -0.03],
+    [-0.03 * tipC, -0.03],
+    [-0.28 * tipC, -hDn + 0.02],
+    [-0.11 * tipC, -hDn + 0.02]
+  ], wThick + 0.014, ivoryMat));
+  lowerGrp.add(extrudePlate([
+    [-0.50 * tipC, -0.03],
+    [-0.755 * tipC, -0.03],
+    [-0.78 * tipC, -hDn + 0.02],
+    [-0.58 * tipC, -hDn + 0.02]
+  ], wThick + 0.016, redMat));
+  grp.add(lowerGrp);
+
+  // Seamless Matte Carbon wingtip junction cuff
+  const cuff = new THREE.Mesh(new THREE.BoxGeometry(tipC * 1.02, wingThick + 0.04, 0.095), carbonMat);
+  cuff.position.set(-0.25 * tipC, 0.0, 0.0);
+  cuff.castShadow = true;
+  grp.add(cuff);
+
+  return grp;
+}
 
 function buildCraftMesh(craft) {
   while (craftRoot.children.length > 0) craftRoot.remove(craftRoot.children[0]);
@@ -3833,18 +4028,19 @@ function buildCraftMesh(craft) {
   while (snappedWingPiece.children.length > 0) snappedWingPiece.remove(snappedWingPiece.children[0]);
   craftVisual.wingMaterials = [];
 
+  const isBiscayneManta = craft.id === 'biscayne_manta_2027';
   const matInfo = MATERIALS[craft.material_id] || MATERIALS.aluminum_ripstop;
   const pal = CRAFT_LIVERIES[craft.id] || { wing: '#EDE8DE', accent: '#C8281E' };
   const wingBaseHex = craft.material_id === 'cardboard_foam' ? '#CBB38E' :
-                      craft.material_id === 'carbon_mylar' ? '#2A313C' :
+                      craft.material_id === 'carbon_mylar' ? (isBiscayneManta ? pal.wing : '#2A313C') :
                       craft.material_id === 'wood_bamboo_mylar' && craft.id !== 'barnstormer_biplane' && craft.id !== 'stealth_manta' ? '#D4B684' :
-                      pal.wing;
+                      (isBiscayneManta && craft.material_id === 'aluminum_ripstop' ? '#C8CED6' : pal.wing);
   craftVisual.baseWingColor.set(wingBaseHex);
 
   const wingMatL = new THREE.MeshStandardMaterial({
     color: wingBaseHex,
-    metalness: Math.min(0.32, matInfo.metalness),
-    roughness: Math.max(0.46, matInfo.roughness),
+    metalness: isBiscayneManta ? Math.min(0.24, matInfo.metalness) : Math.min(0.32, matInfo.metalness),
+    roughness: isBiscayneManta ? Math.max(0.54, matInfo.roughness) : Math.max(0.46, matInfo.roughness),
     side: THREE.DoubleSide
   });
   const wingMatR = wingMatL.clone();
@@ -3856,6 +4052,7 @@ function buildCraftMesh(craft) {
                      craft.material_id === 'cardboard_foam' ? '#B89B72' : '#E5E1D8';
   const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 0.35, roughness: 0.48 });
   const accentMat = new THREE.MeshStandardMaterial({ color: pal.accent, roughness: 0.46, metalness: 0.14 });
+  const ivoryMat = new THREE.MeshStandardMaterial({ color: pal.ivory || '#F4F1EA', roughness: 0.56, metalness: 0.08 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x212730, roughness: 0.65 });
 
   const halfSpan = Math.max(1.2, craft.span * 0.5 - craft.fuselage_width * 0.35);
@@ -3875,22 +4072,37 @@ function buildCraftMesh(craft) {
   leftPivot.add(meshL);
   rightPivot.add(meshR);
 
-  // Aviation trim stripe on wings
+  // Aviation trim stripes, elevons & winglets
   const swTip = Math.tan(craft.sweep_deg * DEG) * halfSpan;
   for (const [piv, sgn] of [[leftPivot, -1], [rightPivot, +1]]) {
-    const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, wingThick + 0.03, halfSpan * 0.86), accentMat);
-    stripe.position.set(-swTip * 0.45, 0.01, sgn * halfSpan * 0.48);
-    stripe.rotation.y = -sgn * craft.sweep_deg * DEG;
-    piv.add(stripe);
+    if (isBiscayneManta) {
+      // Matte Carbon / Warm Ivory / Signal-Red Miami Bayfront Swept Wing Livery
+      piv.add(buildSweptPanelBand(halfSpan, craft.root_chord, craft.tip_chord, craft.sweep_deg, 0.00, 0.17, 0.00, 0.99, wingThick + 0.022, sgn, ivoryMat));
+      piv.add(buildSweptPanelBand(halfSpan, craft.root_chord, craft.tip_chord, craft.sweep_deg, 0.20, 0.27, 0.04, 0.96, wingThick + 0.024, sgn, accentMat));
+      // Outboard reflex elevons (eta = 0.55..0.97, 30% chord) with warm-ivory hinge trim
+      piv.add(buildSweptPanelBand(halfSpan, craft.root_chord, craft.tip_chord, craft.sweep_deg, 0.69, 0.72, 0.55, 0.97, wingThick + 0.022, sgn, ivoryMat));
+      piv.add(buildSweptPanelBand(halfSpan, craft.root_chord, craft.tip_chord, craft.sweep_deg, 0.72, 0.99, 0.55, 0.97, wingThick + 0.024, sgn, accentMat));
+    } else {
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, wingThick + 0.03, halfSpan * 0.86), accentMat);
+      stripe.position.set(-swTip * 0.45, 0.01, sgn * halfSpan * 0.48);
+      stripe.rotation.y = -sgn * craft.sweep_deg * DEG;
+      piv.add(stripe);
+    }
 
-    // Winglets (Chicken Whisperers & Stealth Manta)
+    // Winglets: 65/35 Split Wingtip Winglets (Biscayne Manta-27) vs Upper Endplates
     if ((craft.winglet_height_m || 0) > 0.1) {
       const wh = craft.winglet_height_m;
-      const wlet = new THREE.Mesh(new THREE.BoxGeometry(craft.tip_chord * 0.92, wh, 0.07), accentMat);
-      wlet.position.set(-swTip - 0.18 * craft.tip_chord, wh * 0.45, sgn * halfSpan);
-      wlet.rotation.x = -sgn * 0.14;
-      wlet.castShadow = true;
-      piv.add(wlet);
+      if (craft.split_winglets || isBiscayneManta) {
+        const splitWlet = buildSplitWingletAssembly(craft.tip_chord, wh, wingThick, sgn, ivoryMat, accentMat, darkMat);
+        splitWlet.position.set(-swTip, 0.0, sgn * halfSpan);
+        piv.add(splitWlet);
+      } else {
+        const wlet = new THREE.Mesh(new THREE.BoxGeometry(craft.tip_chord * 0.92, wh, 0.07), accentMat);
+        wlet.position.set(-swTip - 0.18 * craft.tip_chord, wh * 0.45, sgn * halfSpan);
+        wlet.rotation.x = -sgn * 0.14;
+        wlet.castShadow = true;
+        piv.add(wlet);
+      }
     }
 
     // Biplane upper wing & interplane struts
@@ -3956,6 +4168,47 @@ function buildCraftMesh(craft) {
     const cush = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.22, 1.56), cushionMat);
     cush.position.set(0.12, 0.18, 0);
     craftRoot.add(base, back, armL, armR, cush);
+  } else if (isBiscayneManta) {
+    // Sleek Tailless Flying-Wing Blended Center Carry-Through + Open Armpit Bay Fairing (zero tail boom!)
+    const bridgeW = zOffset * 2.0 + 0.06;
+    const centerBridge = new THREE.Mesh(new THREE.BoxGeometry(craft.root_chord, wingThick + 0.015, bridgeW), wingMatL);
+    centerBridge.position.set(rootX - 0.25 * craft.root_chord, rootY, 0);
+    centerBridge.castShadow = true;
+    centerBridge.receiveShadow = true;
+
+    // Warm ivory center leading-edge cap & signal-red dorsal chevron bar
+    const leCenter = new THREE.Mesh(new THREE.BoxGeometry(0.17 * craft.root_chord, wingThick + 0.032, bridgeW + 0.01), ivoryMat);
+    leCenter.position.set(rootX + 0.165 * craft.root_chord, rootY, 0);
+    const redCenter = new THREE.Mesh(new THREE.BoxGeometry(0.07 * craft.root_chord, wingThick + 0.034, bridgeW + 0.01), accentMat);
+    redCenter.position.set(rootX + 0.015 * craft.root_chord, rootY, 0);
+
+    // Streamlined warm-ivory chest nose fairing + signal-red nose tip (tucked under leading edge, open bottom)
+    const fairingShell = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.25, 1.05, 14), ivoryMat);
+    fairingShell.rotation.z = -Math.PI / 2;
+    fairingShell.scale.set(1.0, 0.85, 1.05);
+    fairingShell.position.set(0.55, 0.04, 0);
+    fairingShell.castShadow = true;
+    const noseTip = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), accentMat);
+    noseTip.scale.set(1.75, 0.88, 1.02);
+    noseTip.position.set(1.12, 0.04, 0);
+    noseTip.castShadow = true;
+
+    // Compact tapered carbon aft spine fairing ending flush at root trailing edge
+    const aftSpine = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.16, 0.85, 10), darkMat);
+    aftSpine.rotation.z = Math.PI / 2;
+    aftSpine.position.set(rootX - 0.52 * craft.root_chord, rootY - 0.02, 0);
+
+    // Lightweight 6061-Al open-bottom armpit-hang pilot saddle rails
+    const alMat = new THREE.MeshStandardMaterial({ color: 0xC4C8CE, metalness: 0.45, roughness: 0.38 });
+    for (const side of [-1, 1]) {
+      const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.15, 8), alMat);
+      rail.rotation.z = Math.PI / 2;
+      rail.position.set(0.18, 0.02, side * 0.24);
+      const hanger = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.34, 6), alMat);
+      hanger.position.set(0.28, 0.17, side * 0.24);
+      craftRoot.add(rail, hanger);
+    }
+    craftRoot.add(centerBridge, leCenter, redCenter, fairingShell, noseTip, aftSpine);
   } else {
     const noseX = craft.hull_nose_x_b;
     const tailX = craft.hull_tail_x_b;
@@ -4240,13 +4493,16 @@ function updateGarageSpecsAndPreview() {
   const { metrics } = buildStripsAndMetrics(c, 6);
   const { m_ult } = computeSparProperties(c);
   const comp = validateCompliance(c, cr, en);
+  const rhoNow = airDensity(en);
+  const vStallLocal = metrics.v_stall * Math.sqrt(1.20 / Math.max(rhoNow, 0.8));
 
   document.getElementById('spMass').textContent = `${metrics.m_airborne.toFixed(0)} kg`;
   document.getElementById('spArea').textContent = `${metrics.S_tot.toFixed(1)} m²`;
-  document.getElementById('spVstall').textContent = `${metrics.v_stall.toFixed(1)} m/s`;
+  document.getElementById('spVstall').textContent = `${vStallLocal.toFixed(1)} m/s`;
   document.getElementById('spSpar').textContent = `${m_ult.toFixed(0)} N·m`;
   document.getElementById('topCraftLabel').textContent = c.name;
   document.getElementById('lblCrewSummary').textContent = `${cr.num_pushers}× ${cr.name}`;
+  document.getElementById('lblWindHint').textContent = `${en.T_C.toFixed(1)}°C · ${Math.round(en.RH * 100)}% RH · ρ ${rhoNow.toFixed(3)}`;
 
   const lb = document.getElementById('garageLegalBadge');
   if (comp.isCompliant) {
@@ -4257,7 +4513,10 @@ function updateGarageSpecsAndPreview() {
     lb.className = 'stamp-badge warn';
   }
 
-  buildPier(en.H_ramp);
+  const venueBanner = gameState.venueId === 'miami_bayfront_22' ? 'MIAMI BAYFRONT · 22 FT' :
+                      gameState.venueId === 'miami_bayfront_28' ? 'MIAMI BAYFRONT · 28 FT' :
+                      gameState.venueId === 'std_us_28' ? 'STANDARD US PIER · 28 FT' : 'LONG BEACH HARBOR';
+  buildPier(en.H_ramp, venueBanner);
   buildCraftMesh(c);
   buildPushCrew(cr.num_pushers);
   placeCraftOnStartPad();
@@ -4305,6 +4564,7 @@ function positionPushCrew(craftX, runSpeed, animTime, S_rel, released) {
 function loadPreset(presetId) {
   const p = PRESETS.find(x => x.id === presetId) || PRESETS[0];
   gameState.presetId = p.id;
+  gameState.venueId = p.venue;
   gameState.craft = deepClone(p.craft);
   gameState.baseCraft = deepClone(p.craft);
   gameState.crew = deepClone(p.crewOverride || CREW_ARCHETYPES.varsity_athletes);
@@ -4320,6 +4580,7 @@ function loadPreset(presetId) {
   document.getElementById('valSpan').textContent = `${gameState.craft.span.toFixed(2)} m`;
   document.getElementById('selMaterial').value = gameState.craft.material_id;
   document.getElementById('selBracing').value = gameState.craft.bracing_type;
+  document.getElementById('selVenue').value = p.venue;
   document.getElementById('slHeadwind').value = gameState.env.wind_speed_ms.toFixed(1);
   document.getElementById('valHeadwind').textContent = `${gameState.env.wind_speed_ms >= 0 ? '+' : ''}${gameState.env.wind_speed_ms.toFixed(1)} m/s`;
   document.getElementById('slCrosswind').value = (gameState.env.crosswind_ms || 0).toFixed(1);
@@ -4998,7 +5259,7 @@ function updateViewportSize() {
 }
 
 function initUI() {
-  // Populate 8 Presets with Swiss tabular index numbering
+  // Populate 9 Presets with Swiss tabular index numbering
   const grid = document.getElementById('presetGrid');
   PRESETS.forEach((p, idx) => {
     const btn = document.createElement('button');
@@ -5055,6 +5316,16 @@ function initUI() {
   });
   document.getElementById('selBracing').addEventListener('change', (e) => {
     gameState.craft.bracing_type = e.target.value;
+    updateGarageSpecsAndPreview();
+  });
+  document.getElementById('selVenue').addEventListener('change', (e) => {
+    const vid = e.target.value;
+    gameState.venueId = vid;
+    gameState.env = deepClone(VENUES[vid] || VENUES.std_us_28);
+    document.getElementById('slHeadwind').value = gameState.env.wind_speed_ms.toFixed(1);
+    document.getElementById('valHeadwind').textContent = `${gameState.env.wind_speed_ms >= 0 ? '+' : ''}${gameState.env.wind_speed_ms.toFixed(1)} m/s`;
+    document.getElementById('slCrosswind').value = (gameState.env.crosswind_ms || 0).toFixed(1);
+    document.getElementById('valCrosswind').textContent = `${(gameState.env.crosswind_ms || 0).toFixed(1)} m/s`;
     updateGarageSpecsAndPreview();
   });
   document.getElementById('slHeadwind').addEventListener('input', (e) => {

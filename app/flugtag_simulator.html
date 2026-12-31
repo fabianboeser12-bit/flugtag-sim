@@ -767,6 +767,7 @@
   }
   .p-card.active .pn { color: var(--surface); }
   .p-card.active .pt { color: rgba(250, 248, 244, 0.72); }
+  .p-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
   /* Desktop transparent wrappers & hidden mobile-only chrome */
   .top-scroll-strip { display: contents; }
@@ -1152,6 +1153,8 @@
           <option value="std_us_28">Standard US 28-ft Pier (8.5m +2.0HW)</option>
           <option value="minneapolis">Minneapolis Gusty (6.7m +3.0HW)</option>
           <option value="vienna">Vienna Danube (8.0m +2.0HW)</option>
+          <option value="miami_bayfront_22">Miami Bayfront 2027 (22ft · 29.5°C, 2.5m/s ESE)</option>
+          <option value="miami_bayfront_28">Miami Bayfront 2027 (28ft · 29.5°C, 2.5m/s ESE)</option>
         </select>
       </div>
 
@@ -1942,10 +1945,12 @@ const CREW_ARCHETYPES = {
 };
 
 const VENUES = {
-  long_beach:  { name: 'Long Beach 2013 WR', H_ramp: 6.10, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 0.0, pier_updraft_ms: 0.35, updraft_decay_x: 90.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 22.0, RH: 0.65, P_Pa: 101325.0 },
-  std_us_28:   { name: 'Standard US 28-ft',  H_ramp: 8.50, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.0, wind_dir_deg: 0.0, pier_updraft_ms: 0.00, updraft_decay_x: 80.0, turbulence_sigma_ms: 0.0, wind_shear: true, z0: 0.001, T_C: 20.0, RH: 0.60, P_Pa: 101325.0 },
-  minneapolis: { name: 'Minneapolis Gusty',  H_ramp: 6.70, L_ramp: 24.0, L_run: 19.0, slope_deg: 0.0, surface: 'astro_turf',       wind_speed_ms: 3.0, wind_dir_deg: 0.0, pier_updraft_ms: 0.05, updraft_decay_x: 70.0, turbulence_sigma_ms: 0.65, wind_shear: true, z0: 0.001, T_C: 24.0, RH: 0.55, P_Pa: 101325.0 },
-  vienna:      { name: 'Vienna Danube',      H_ramp: 8.00, L_ramp: 28.0, L_run: 21.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.0, wind_dir_deg: 0.0, pier_updraft_ms: 0.15, updraft_decay_x: 80.0, turbulence_sigma_ms: 0.20, wind_shear: true, z0: 0.001, T_C: 18.0, RH: 0.60, P_Pa: 101325.0 }
+  long_beach:        { name: 'Long Beach 2013 WR',  H_ramp: 6.10, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 0.0,  pier_updraft_ms: 0.35, updraft_decay_x: 90.0, turbulence_sigma_ms: 0.0,  wind_shear: true, z0: 0.001, T_C: 22.0, RH: 0.65, P_Pa: 101325.0 },
+  std_us_28:         { name: 'Standard US 28-ft',   H_ramp: 8.50, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.0, wind_dir_deg: 0.0,  pier_updraft_ms: 0.00, updraft_decay_x: 80.0, turbulence_sigma_ms: 0.0,  wind_shear: true, z0: 0.001, T_C: 20.0, RH: 0.60, P_Pa: 101325.0 },
+  minneapolis:       { name: 'Minneapolis Gusty',   H_ramp: 6.70, L_ramp: 24.0, L_run: 19.0, slope_deg: 0.0, surface: 'astro_turf',       wind_speed_ms: 3.0, wind_dir_deg: 0.0,  pier_updraft_ms: 0.05, updraft_decay_x: 70.0, turbulence_sigma_ms: 0.65, wind_shear: true, z0: 0.001, T_C: 24.0, RH: 0.55, P_Pa: 101325.0 },
+  vienna:            { name: 'Vienna Danube',       H_ramp: 8.00, L_ramp: 28.0, L_run: 21.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.0, wind_dir_deg: 0.0,  pier_updraft_ms: 0.15, updraft_decay_x: 80.0, turbulence_sigma_ms: 0.20, wind_shear: true, z0: 0.001, T_C: 18.0, RH: 0.60, P_Pa: 101325.0 },
+  miami_bayfront_22: { name: 'Miami Bayfront 2027 (22ft · 29.5°C, 2.5m/s ESE)', H_ramp: 6.71, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 10.0, pier_updraft_ms: 0.15, updraft_decay_x: 75.0, turbulence_sigma_ms: 0.0,  wind_shear: true, z0: 0.001, T_C: 29.5, RH: 0.75, P_Pa: 101500.0 },
+  miami_bayfront_28: { name: 'Miami Bayfront 2027 (28ft · 29.5°C, 2.5m/s ESE)', H_ramp: 8.53, L_ramp: 30.0, L_run: 22.0, slope_deg: 0.0, surface: 'painted_wood_dry', wind_speed_ms: 2.5, wind_dir_deg: 10.0, pier_updraft_ms: 0.15, updraft_decay_x: 75.0, turbulence_sigma_ms: 0.0,  wind_shear: true, z0: 0.001, T_C: 29.5, RH: 0.75, P_Pa: 101500.0 }
 };
 
 function makeDefaultCraft(overrides) {
@@ -2271,6 +2276,39 @@ const PRESETS = [
       gear_mode: 'detachable_dolly', m_cart: 10.0, wheelbase: 1.60, front_axle_x_from_cg: 0.80,
       gear_height: 0.85, wheel_radius: 0.20, mu_roll: 0.012, x_cart_stop: 0.65,
       hull_bottom_z_b: 0.45, hull_nose_x_b: 1.40, hull_tail_x_b: -3.50
+    })
+  },
+  {
+    id: 'biscayne_manta_2027',
+    shortName: "9. Biscayne Manta-27 (Miami '27)",
+    tag: 'Miami 2027 · Carbon/Al Flying Wing',
+    venue: 'miami_bayfront_22',
+    crewOverride: { name: 'Miami Rehearsed 4-Crew', num_pushers: 4, F0_ind: 740.0, v0_ind: 8.9, crew_skill_sync: 0.88, fatigue_tau_s: 13.5, mu_shoe: 1.05, pusher_mass_kg: 80.0, hill_curvature: 0.0, x_rel: -0.20, d_rel: 0.75, z_push_b: 0.35, x_push_b: -0.85, lip_heave_impulse: false },
+    pilotMode: 'water_flare',
+    craft: makeDefaultCraft({
+      id: 'biscayne_manta_2027',
+      name: 'Biscayne Manta-27 (Miami 2027 Optimal)',
+      tag: 'Miami 2027 · Carbon/Al Flying Wing',
+      livery: '#1C5E68',
+      layout: 'flying_wing', visual_style: 'flying_wing',
+      span: 8.5, root_chord: 2.35, tip_chord: 1.1,
+      sweep_deg: 26.0, dihedral_deg: 2.0, incidence_deg: 9.5, washout_deg: -4.5, trim_deg: 4.5,
+      airfoil_id: 'reflex_flying_wing',
+      wing_x_root_c4: 0.76, wing_z_root: -0.32, winglet_height_m: 1.0,
+      is_biplane: false, is_tandem: false,
+      tail_type: 'none', S_t: 0.0, AR_t: 4.5, tail_incidence_deg: 0.0, tail_x_ac: -3.4, tail_z_ac: -0.3, eta_t: 0.9, tail_airfoil_id: 'naca_0012',
+      elevator_max_deg: 0.0, control_cf_c: 0.3, elevon_max_deg: 22.0,
+      m_airframe: 29.1, m_pilot: 63.5, m_wing_half: 10.95,
+      x_cg_S: 0.0726, z_cg_S: 0.14, Iyy: 66.45,
+      pilot_posture: 'crouched', pilot_weight_shift_max: 0.2, control_mode: 'elevon',
+      fuselage_archetype: 'minimal_boom',
+      fuselage_Sx: 0.1763, fuselage_CDx: 0.17, fuselage_Sz: 0.34, fuselage_CDz: 0.9,
+      fuselage_vol: 0.12, fuselage_L_over_D: 4.8, fuselage_width: 0.55,
+      pilot_Sx: 0.2, pilot_CDx: 0.76, pilot_Sz: 0.45, pilot_CDz: 1.1, fixed_gear_CDA: 0.0,
+      material_id: 'carbon_mylar', bracing_type: 'none', spar_reinforcement: 1.15,
+      gear_mode: 'detachable_dolly', m_cart: 12.0, wheelbase: 1.45, front_axle_x_from_cg: 0.725,
+      gear_height: 1.75, wheel_radius: 0.25, mu_roll: 0.009, x_cart_stop: 0.2, cart_snag_factor: 0.0,
+      hull_bottom_z_b: 0.45, hull_nose_x_b: 1.325, hull_tail_x_b: -2.21
     })
   }
 ];
@@ -3614,7 +3652,8 @@ const CRAFT_EDITORIAL_LIVERY = {
   flying_couch: '#B84A24',
   featherweight_origami: '#D4C7AE',
   tandem_dragonfly: '#1B6B44',
-  carbon_albatross: '#ECE8DF'
+  carbon_albatross: '#ECE8DF',
+  biscayne_manta_2027: '#1C5E68'
 };
 const SVG_PLAY_SM = '<svg class="ico-sm" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5L10.5 6L2.5 10.5Z"/></svg>';
 const SVG_PAUSE_SM = '<svg class="ico-sm" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9"/><rect x="7" y="1.5" width="3" height="9"/></svg>';
@@ -4704,14 +4743,27 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
 
     if (craft.winglet_height_m > 0.1) {
       const wxT = bx(wRootX + sweepBackX), wzT = bz(wRootZ + tipLiftZ);
-      const wh = craft.winglet_height_m * sc * 0.85;
+      const isSplit = craft.id === 'biscayne_manta_2027';
+      const whUp = craft.winglet_height_m * sc * (isSplit ? 0.65 : 0.85);
+      const whDn = isSplit ? craft.winglet_height_m * sc * 0.35 : 0;
       ctx.fillStyle = tintColor || '#D42A1E';
+      // Upper winglet fin
       ctx.beginPath();
       ctx.moveTo(wxT + bx(craft.tip_chord * 0.22), wzT);
-      ctx.lineTo(wxT - bx(craft.tip_chord * 0.25), wzT - wh);
-      ctx.lineTo(wxT - bx(craft.tip_chord * 0.75), wzT - wh * 0.82);
+      ctx.lineTo(wxT - bx(craft.tip_chord * 0.25), wzT - whUp);
+      ctx.lineTo(wxT - bx(craft.tip_chord * 0.75), wzT - whUp * 0.82);
       ctx.lineTo(wxT - bx(craft.tip_chord * 0.75), wzT + 2);
       ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Lower ventral winglet strake (65/35 split winglet)
+      if (whDn > 1) {
+        ctx.fillStyle = tintColor || '#14181F';
+        ctx.beginPath();
+        ctx.moveTo(wxT + bx(craft.tip_chord * 0.12), wzT + 1);
+        ctx.lineTo(wxT - bx(craft.tip_chord * 0.22), wzT + whDn);
+        ctx.lineTo(wxT - bx(craft.tip_chord * 0.72), wzT + whDn * 0.80);
+        ctx.lineTo(wxT - bx(craft.tip_chord * 0.75), wzT + 1);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
     }
     ctx.restore();
   }
