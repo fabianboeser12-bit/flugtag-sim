@@ -4,276 +4,419 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Red Bull Flugtag 3D — Interactive Harbor Flight Game</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ef4444'/%3E%3Cstop offset='0.5' stop-color='%23facc15'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3Cpath d='M4 19L27 8L18 25L14.5 18.5L4 19Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%2314181F'/%3E%3Cpath d='M16 6.5L28.5 22L22 22L16 15.5L10 22L3.5 22Z' fill='%23FAF8F4'/%3E%3Cpath d='M16 6.5L21 12.8L16 10.8L11 12.8Z' fill='%23D42A1E'/%3E%3Crect x='15.1' y='15.5' width='1.8' height='9' fill='%23D42A1E'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="theme.css">
 <style>
   :root {
-    --bg-0: #060b16;
-    --bg-1: rgba(11, 18, 34, 0.88);
-    --bg-2: rgba(20, 32, 56, 0.88);
-    --border: rgba(56, 86, 138, 0.55);
-    --border-hi: rgba(56, 189, 248, 0.72);
-    --text-0: #f8fafc;
-    --text-1: #cbd5e1;
-    --text-2: #94a3b8;
-    --cyan: #06b6d4;
-    --sky: #38bdf8;
-    --gold: #facc15;
-    --amber: #f59e0b;
-    --green: #22c55e;
-    --red: #ef4444;
-    --purple: #a855f7;
+    --brass: #E0A438;
+    --brass-deep: #B57B14;
+    --brass-soft: rgba(224, 164, 56, 0.16);
+    --hud-bg-hi: rgba(20, 24, 31, 0.93);
+    --hud-key: #1F252F;
+    --hud-key-hi: #2B3340;
+    --hud-key-edge: #0B0E13;
+    --hud-rule-hi: rgba(245, 242, 235, 0.30);
     --sat: env(safe-area-inset-top, 0px);
     --sab: env(safe-area-inset-bottom, 0px);
     --sal: env(safe-area-inset-left, 0px);
     --sar: env(safe-area-inset-right, 0px);
-    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
-    background: var(--bg-0); color: var(--text-0);
-    font-family: var(--font-ui); font-size: 13px;
+    background: #14181F; color: var(--hud-ink, #F5F2EB);
+    font-family: var(--font-ui, 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif);
+    font-size: 13px; line-height: 1.35;
     -webkit-font-smoothing: antialiased;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     touch-action: manipulation; overscroll-behavior: none;
   }
   button, a, select, input { touch-action: manipulation; }
 
+  .ico { width: 15px; height: 15px; flex-shrink: 0; display: block; }
+  .ico-sm { width: 13px; height: 13px; flex-shrink: 0; display: block; }
+
   #gameCanvasWrap {
     position: fixed; inset: 0; width: 100%; height: 100dvh; z-index: 1;
-    background: radial-gradient(circle at 50% 25%, #1d4ed8 0%, #0b172c 100%);
+    background: linear-gradient(180deg, #5F8BB5 0%, #B9D5E8 62%, #1B5682 100%);
     touch-action: none;
   }
   #gameCanvasWrap canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 
-  /* Top Bar */
+  /* =========================================================================
+     TOP BROADCAST INSTRUMENT RAIL (Anodized Neutral Charcoal)
+     ========================================================================= */
   .topbar {
     position: fixed; top: 0; left: 0; right: 0;
     min-height: calc(48px + var(--sat)); z-index: 40;
-    background: linear-gradient(180deg, rgba(8, 13, 26, 0.94) 0%, rgba(8, 13, 26, 0.68) 100%);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(56, 86, 138, 0.45);
-    display: flex; align-items: center; gap: 7px;
+    background: rgba(20, 24, 31, 0.92);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    display: flex; align-items: center; gap: 8px;
     padding: var(--sat) calc(12px + var(--sar)) 0 calc(12px + var(--sal));
   }
   .brand {
-    display: flex; align-items: center; gap: 7px;
-    font-weight: 900; font-size: 14px; letter-spacing: 0.4px; white-space: nowrap; flex-shrink: 0;
+    display: flex; align-items: center; gap: 8px;
+    white-space: nowrap; flex-shrink: 0;
   }
   .brand-badge {
-    width: 26px; height: 26px; border-radius: 7px;
-    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 52%, #06b6d4 100%);
-    display: grid; place-items: center; font-size: 13px; color: #fff;
-    box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+    width: 28px; height: 28px; border-radius: 3px;
+    background: #14181F;
+    border: 1px solid rgba(245, 242, 235, 0.24);
+    border-left: 3px solid var(--red, #D42A1E);
+    display: grid; place-items: center;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  .brand-badge svg { width: 18px; height: 18px; }
+  .brand-title {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-weight: 800; font-size: 17px; letter-spacing: 0.07em;
+    color: var(--hud-ink, #F5F2EB); line-height: 1; text-transform: uppercase;
   }
   .brand small {
-    display: block; font-size: 9px; letter-spacing: 1px;
-    color: var(--gold); text-transform: uppercase; line-height: 1;
+    display: block; margin-top: 2px;
+    font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 500;
+    letter-spacing: 0.06em; color: var(--brass); text-transform: uppercase; line-height: 1;
   }
 
   .top-spacer { flex: 1; min-width: 4px; }
-  .top-sep { width: 1px; height: 22px; background: rgba(148, 163, 184, 0.25); flex-shrink: 0; }
+  .top-sep { width: 1px; height: 22px; background: var(--hud-rule, rgba(245, 242, 235, 0.16)); flex-shrink: 0; }
 
   .hud-btn, a.hud-btn {
-    background: rgba(18, 29, 52, 0.88); color: var(--text-1);
-    border: 1px solid var(--border); border-radius: 8px;
-    padding: 6px 10px; font-size: 11.5px; font-weight: 700;
+    background: var(--hud-key); color: var(--hud-ink, #F5F2EB);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16)); border-radius: 3px;
+    padding: 5px 10px; min-height: 32px;
+    font-family: var(--font-ui, sans-serif); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
     cursor: pointer; text-decoration: none;
-    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-    transition: all 0.14s ease; white-space: nowrap; flex-shrink: 0;
-    min-height: 32px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    white-space: nowrap; flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.06s ease;
   }
-  .hud-btn:hover { background: rgba(30, 48, 84, 0.95); color: #fff; border-color: var(--border-hi); }
-  .hud-btn.active { background: rgba(6, 182, 212, 0.24); color: var(--sky); border-color: var(--cyan); }
+  .hud-btn:hover {
+    background: var(--hud-key-hi); color: #FFFFFF;
+    border-color: var(--hud-rule-hi);
+  }
+  .hud-btn:active { transform: translateY(1px); }
+  .hud-btn.active {
+    background: var(--hud-ink, #F5F2EB); color: var(--ink, #14181F);
+    border-color: var(--hud-ink, #F5F2EB);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+  .hud-btn.active:hover { background: #FFFFFF; color: var(--ink, #14181F); }
   .hud-btn.lab-link {
-    background: linear-gradient(135deg, rgba(6,182,212,0.22), rgba(37,99,235,0.28));
-    color: #e0f2fe; border-color: rgba(56, 189, 248, 0.55);
+    background: rgba(28, 75, 130, 0.42); color: var(--hud-ink, #F5F2EB);
+    border-color: rgba(245, 242, 235, 0.28);
   }
-  .hud-btn.lab-link:hover { filter: brightness(1.18); }
+  .hud-btn.lab-link:hover {
+    background: var(--cobalt, #1C4B82); border-color: var(--hud-ink, #F5F2EB);
+  }
 
-  .cam-pills { display: flex; align-items: center; gap: 4px; }
-  .cam-pills .hud-btn { padding: 4px 8px; font-size: 11px; }
+  .cam-pills {
+    display: flex; align-items: center; gap: 2px;
+    background: rgba(11, 14, 19, 0.72);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    border-radius: 4px; padding: 2px;
+  }
+  .cam-pills .hud-btn {
+    border-color: transparent; background: transparent; box-shadow: none;
+    min-height: 26px; padding: 3px 8px; font-size: 10.5px; color: var(--hud-muted, #A3AAB5);
+    border-radius: 2px;
+  }
+  .cam-pills .hud-btn:hover { background: rgba(245, 242, 235, 0.08); color: var(--hud-ink, #F5F2EB); }
+  .cam-pills .hud-btn.active {
+    background: var(--hud-ink, #F5F2EB); color: var(--ink, #14181F);
+    border-color: var(--hud-ink, #F5F2EB);
+  }
   .mobile-only-btn { display: none; }
 
-  /* Live Telemetry Strip (Top Center) */
+  /* =========================================================================
+     LIVE BROADCAST TELEMETRY STRIP (Top Center)
+     ========================================================================= */
   .flight-banner {
     position: fixed; top: calc(56px + var(--sat)); left: 50%; transform: translateX(-50%);
     z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 5px;
     pointer-events: none; transition: opacity 0.2s ease; max-width: calc(100vw - 16px);
   }
   .flight-banner.hidden { opacity: 0; }
-  .mobile-status-row {
-    display: none; align-items: center; gap: 6px;
-  }
+  .mobile-status-row { display: none; align-items: center; gap: 5px; }
   .mobile-chip {
-    padding: 2px 8px; border-radius: 999px; font-family: var(--font-mono);
-    font-size: 10px; font-weight: 800; background: rgba(8,14,28,0.82);
-    border: 1px solid var(--border); color: var(--sky);
+    padding: 2px 7px; border-radius: 3px;
+    font-family: var(--font-mono, monospace); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    background: var(--hud-bg, rgba(20, 24, 31, 0.86));
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    color: var(--hud-ink, #F5F2EB);
   }
-  .mobile-chip.warn { color: #fde68a; border-color: var(--amber); background: rgba(245,158,11,0.24); }
-  .mobile-chip.danger { color: #fee2e2; border-color: var(--red); background: rgba(239,68,68,0.34); }
+  .mobile-chip.warn { color: #F5D28B; border-color: var(--brass); background: rgba(168, 98, 10, 0.42); }
+  .mobile-chip.danger { color: #FAF8F4; border-color: var(--red, #D42A1E); background: rgba(212, 42, 30, 0.88); }
+
   .telemetry-strip {
     display: flex; align-items: center; gap: 14px;
-    background: rgba(8, 14, 28, 0.82); backdrop-filter: blur(10px);
-    border: 1px solid var(--border); border-radius: 12px;
-    padding: 7px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    background: var(--hud-bg, rgba(20, 24, 31, 0.86));
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    border-top: 2px solid var(--red, #D42A1E);
+    border-radius: 4px; padding: 6px 16px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 24px rgba(0, 0, 0, 0.28);
   }
-  .t-cell { text-align: center; min-width: 68px; }
-  .t-cell .lbl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-2); font-weight: 700; }
-  .t-cell .val { font-family: var(--font-mono); font-size: 18px; font-weight: 800; line-height: 1.15; color: #fff; }
-  .t-cell .sub { font-family: var(--font-mono); font-size: 10px; color: var(--text-2); }
-  .t-cell.dist .val { color: var(--gold); font-size: 21px; }
-  .t-cell.score .val { color: #4ade80; }
-  .t-div { width: 1px; height: 28px; background: rgba(148,163,184,0.22); }
+  .t-cell { text-align: center; min-width: 72px; }
+  .t-cell .lbl {
+    font-family: var(--font-ui, sans-serif); font-size: 9px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.10em; color: var(--hud-muted, #A3AAB5);
+  }
+  .t-cell .val {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 24px; font-weight: 800; line-height: 1.05; letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums; color: var(--hud-ink, #F5F2EB);
+  }
+  .t-cell .sub {
+    font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 500;
+    color: var(--hud-muted, #A3AAB5); font-variant-numeric: tabular-nums;
+  }
+  .t-cell.dist .val { color: var(--brass); font-size: 27px; }
+  .t-cell.score .val { color: var(--hud-ink, #F5F2EB); }
+  .t-div { width: 1px; height: 32px; background: var(--hud-rule, rgba(245, 242, 235, 0.16)); }
 
   .wr-progress-wrap {
-    width: 390px; max-width: 86vw;
-    background: rgba(8, 14, 28, 0.78); border: 1px solid rgba(250, 204, 21, 0.35);
-    border-radius: 999px; padding: 3px 8px;
-    display: flex; align-items: center; gap: 8px;
+    width: 404px; max-width: 88vw;
+    background: var(--hud-bg, rgba(20, 24, 31, 0.86));
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    border-radius: 3px; padding: 4px 10px;
+    display: flex; align-items: center; gap: 9px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  .wr-bar-bg { flex: 1; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
-  .wr-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #06b6d4, #22c55e, #facc15); transition: width 0.06s linear; }
-  .wr-label { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: var(--gold); white-space: nowrap; }
+  .wr-bar-bg {
+    flex: 1; height: 6px; border-radius: 1px;
+    background: rgba(245, 242, 235, 0.14); overflow: hidden;
+  }
+  .wr-bar-fill {
+    height: 100%; width: 0%; border-radius: 1px;
+    background: var(--red, #D42A1E);
+    transition: width 0.06s linear, background-color 0.2s ease;
+  }
+  .wr-bar-fill.wr-smashed { background: var(--brass); }
+  .wr-label {
+    font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.06em; color: var(--hud-ink, #F5F2EB); white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .wr-label.wr-accent { color: var(--brass); }
 
-  /* Right Side Compact Flight Gauges */
+  /* =========================================================================
+     RIGHT-SIDE COMPACT INSTRUMENT GAUGES (Desktop)
+     ========================================================================= */
   .side-gauges {
     position: fixed; top: 62px; right: 14px; z-index: 28;
-    width: 174px; display: flex; flex-direction: column; gap: 8px;
+    width: 176px; display: flex; flex-direction: column; gap: 6px;
     pointer-events: none; transition: opacity 0.2s ease;
   }
   .side-gauges.hidden { opacity: 0; }
   .gauge-card {
-    background: rgba(8, 14, 28, 0.8); backdrop-filter: blur(8px);
-    border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px;
+    background: var(--hud-bg, rgba(20, 24, 31, 0.86));
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    border-radius: 3px; padding: 7px 10px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  .g-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-  .g-title { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-2); }
-  .g-val { font-family: var(--font-mono); font-size: 13px; font-weight: 800; color: #fff; }
-  .g-bar-bg { height: 7px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
-  .g-bar-fill { height: 100%; width: 0%; border-radius: 999px; background: var(--cyan); transition: width 0.06s linear; }
-  .g-bar-fill.warn { background: var(--amber); }
-  .g-bar-fill.danger { background: var(--red); }
+  .g-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .g-title {
+    font-family: var(--font-ui, sans-serif); font-size: 9.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--hud-muted, #A3AAB5);
+  }
+  .g-val {
+    font-family: var(--font-mono, monospace); font-size: 12.5px; font-weight: 600;
+    color: var(--hud-ink, #F5F2EB); font-variant-numeric: tabular-nums;
+  }
+  .g-bar-bg { height: 5px; background: rgba(245, 242, 235, 0.13); border-radius: 1px; overflow: hidden; }
+  .g-bar-fill {
+    height: 100%; width: 0%; border-radius: 1px;
+    background: var(--hud-ink, #F5F2EB); transition: width 0.06s linear;
+  }
+  .g-bar-fill.warn { background: var(--brass); }
+  .g-bar-fill.danger { background: var(--red, #D42A1E); }
 
   .bank-track {
-    position: relative; height: 10px; background: rgba(255,255,255,0.1);
-    border-radius: 999px; margin-top: 3px;
+    position: relative; height: 8px; border-radius: 1px; margin-top: 4px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0, transparent 24%, rgba(245,242,235,0.22) 24%, rgba(245,242,235,0.22) 25%),
+      rgba(245, 242, 235, 0.10);
+    border: 1px solid rgba(245, 242, 235, 0.14);
   }
-  .bank-center { position: absolute; left: 50%; top: -1px; bottom: -1px; width: 2px; background: rgba(255,255,255,0.45); transform: translateX(-50%); }
+  .bank-center {
+    position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1.5px;
+    background: rgba(245, 242, 235, 0.65); transform: translateX(-50%);
+  }
   .bank-dot {
-    position: absolute; top: 50%; left: 50%; width: 12px; height: 12px;
-    border-radius: 50%; background: var(--sky); border: 2px solid #fff;
-    transform: translate(-50%, -50%); box-shadow: 0 0 8px var(--sky);
+    position: absolute; top: 50%; left: 50%; width: 6px; height: 12px;
+    border-radius: 1px; background: var(--brass); border: 1px solid #14181F;
+    transform: translate(-50%, -50%);
   }
 
   .phase-pill {
-    text-align: center; padding: 5px 8px; border-radius: 8px;
-    font-size: 11px; font-weight: 900; letter-spacing: 0.8px; text-transform: uppercase;
-    background: rgba(6, 182, 212, 0.22); border: 1px solid var(--cyan); color: #e0f2fe;
+    text-align: center; padding: 5px 8px; border-radius: 3px;
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 13.5px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase;
+    background: var(--hud-bg-hi);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    border-left: 3px solid var(--hud-ink, #F5F2EB);
+    color: var(--hud-ink, #F5F2EB);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
-  .phase-pill.warn { background: rgba(245, 158, 11, 0.24); border-color: var(--amber); color: #fef3c7; }
-  .phase-pill.danger { background: rgba(239, 68, 68, 0.28); border-color: var(--red); color: #fee2e2; animation: pulseWarn 0.6s infinite; }
-  .phase-pill.gold { background: rgba(250, 204, 21, 0.24); border-color: var(--gold); color: #fef9c3; }
-  @keyframes pulseWarn { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .phase-pill.warn { border-left-color: var(--brass); color: #F4CF82; }
+  .phase-pill.danger {
+    background: var(--red, #D42A1E); border-color: var(--red, #D42A1E);
+    border-left-color: var(--hud-ink, #F5F2EB); color: #FAF8F4;
+  }
+  .phase-pill.gold { border-left-color: var(--brass); color: var(--brass); }
 
-  /* Center Event Toasts & Stall Warning */
+  /* =========================================================================
+     BROADCAST TICKER TOASTS & MASTER CAUTION STALL ALERT
+     ========================================================================= */
   .event-toast-stack {
     position: fixed; top: 146px; left: 50%; transform: translateX(-50%);
-    z-index: 35; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    z-index: 35; display: flex; flex-direction: column; align-items: center; gap: 5px;
     pointer-events: none;
   }
   .event-toast {
-    padding: 7px 16px; border-radius: 999px; font-weight: 900; font-size: 14px;
-    letter-spacing: 0.5px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.45);
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    padding: 6px 14px; border-radius: 3px;
+    background: rgba(20, 24, 31, 0.94);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.18));
+    border-left: 4px solid var(--hud-ink, #F5F2EB);
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-weight: 800; font-size: 15px; letter-spacing: 0.09em; text-transform: uppercase;
+    color: var(--hud-ink, #F5F2EB);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 6px 18px rgba(0, 0, 0, 0.36);
     animation: toastPop 1.6s ease forwards;
   }
-  .event-toast.gold { background: linear-gradient(135deg, #f59e0b, #eab308); color: #090d16; text-shadow: none; }
-  .event-toast.cyan { background: linear-gradient(135deg, #06b6d4, #2563eb); }
-  .event-toast.red { background: linear-gradient(135deg, #dc2626, #f97316); }
-  .event-toast.green { background: linear-gradient(135deg, #16a34a, #06b6d4); }
+  .event-toast.gold { border-left-color: var(--brass); color: #F5D58E; }
+  .event-toast.cyan { border-left-color: var(--hud-ink, #F5F2EB); color: var(--hud-ink, #F5F2EB); }
+  .event-toast.red {
+    background: rgba(180, 32, 22, 0.95); border-color: rgba(245, 242, 235, 0.35);
+    border-left-color: var(--hud-ink, #F5F2EB); color: #FAF8F4;
+  }
+  .event-toast.green { border-left-color: #3FA874; color: #DDF5E8; }
   @keyframes toastPop {
-    0% { opacity: 0; transform: translateY(10px) scale(0.88); }
-    14% { opacity: 1; transform: translateY(0) scale(1.04); }
-    24% { transform: translateY(0) scale(1.0); }
-    78% { opacity: 1; transform: translateY(-4px); }
-    100% { opacity: 0; transform: translateY(-18px); }
+    0% { opacity: 0; transform: translateY(8px); }
+    12% { opacity: 1; transform: translateY(0); }
+    80% { opacity: 1; transform: translateY(-2px); }
+    100% { opacity: 0; transform: translateY(-12px); }
   }
 
   .stall-banner {
     position: fixed; top: 196px; left: 50%; transform: translateX(-50%);
-    z-index: 34; padding: 7px 18px; border-radius: 10px;
-    background: rgba(220, 38, 38, 0.9); border: 2px solid #fca5a5;
-    color: #fff; font-weight: 900; font-size: 13px; letter-spacing: 0.8px;
-    box-shadow: 0 0 24px rgba(239, 68, 68, 0.6);
-    pointer-events: none; display: none; animation: pulseWarn 0.45s infinite;
+    z-index: 34; padding: 6px 16px; border-radius: 3px;
+    background: var(--red, #D42A1E); border: 1px solid #FAF8F4;
+    color: #FAF8F4;
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-weight: 800; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+    pointer-events: none; display: none;
+    animation: stallBlink 0.55s steps(2, end) infinite;
   }
   .stall-banner.show { display: block; }
+  @keyframes stallBlink { 0% { opacity: 1; } 50% { opacity: 0.78; } }
 
-  /* Phase 1 Interactive Push Cadence HUD */
+  /* =========================================================================
+     PHASE 1: TACTILE RAMP SPRINT & LIP HEAVE CONSOLE
+     ========================================================================= */
   .push-hud {
     position: fixed; bottom: calc(18px + var(--sab)); left: 50%; transform: translateX(-50%);
     z-index: 35; width: 430px; max-width: calc(100vw - 20px - var(--sal) - var(--sar));
-    background: rgba(8, 14, 28, 0.90); backdrop-filter: blur(12px);
-    border: 1px solid var(--border-hi); border-radius: 16px;
-    padding: 12px 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+    background: var(--hud-bg-hi);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.2));
+    border-top: 2px solid var(--hud-ink, #F5F2EB);
+    border-radius: 4px; padding: 11px 13px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 32px rgba(0, 0, 0, 0.44);
     display: none; flex-direction: column; gap: 8px; align-items: center;
     touch-action: none;
   }
   .push-hud.show { display: flex; }
   .push-title {
-    width: 100%; display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; gap: 8px;
+    width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  }
+  #pushStatusText {
+    font-family: var(--font-mono, monospace); font-size: 10.5px; font-weight: 600;
+    letter-spacing: 0.07em; text-transform: uppercase; color: var(--hud-ink, #F5F2EB);
+  }
+  #pushSpeedLive {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 19px; font-weight: 800; letter-spacing: 0.04em;
+    color: var(--brass); font-variant-numeric: tabular-nums;
   }
   .cadence-track {
-    position: relative; width: 100%; height: 18px; border-radius: 999px;
-    background: rgba(255,255,255,0.1); overflow: hidden; border: 1px solid rgba(255,255,255,0.18);
+    position: relative; width: 100%; height: 16px; border-radius: 2px;
+    background: rgba(10, 13, 18, 0.88); overflow: hidden;
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.18));
   }
   .cadence-green {
-    position: absolute; top: 0; bottom: 0; left: 60%; width: 32%;
-    background: linear-gradient(90deg, rgba(34,197,94,0.45), rgba(74,222,128,0.65));
-    border-left: 2px solid #4ade80; border-right: 2px solid #4ade80;
+    position: absolute; top: 0; bottom: 0; left: 60%; width: 36%;
+    background: rgba(27, 107, 68, 0.48);
+    border-left: 2px solid #44B87D; border-right: 2px solid #44B87D;
   }
   .cadence-fill {
     position: absolute; top: 0; bottom: 0; left: 0; width: 0%;
-    background: linear-gradient(90deg, #38bdf8, #22c55e, #facc15);
-    transition: width 0.05s linear;
+    background: rgba(245, 242, 235, 0.35);
+    transition: width 0.05s linear, background-color 0.12s ease;
   }
+  .cadence-fill.turbo { background: rgba(68, 184, 125, 0.65); }
   .cadence-needle {
-    position: absolute; top: -2px; bottom: -2px; width: 5px; left: 0%;
-    background: #fff; border-radius: 3px; box-shadow: 0 0 10px #fff;
+    position: absolute; top: 0; bottom: 0; width: 3px; left: 0%;
+    background: var(--hud-ink, #F5F2EB);
     transform: translateX(-50%);
   }
-  .push-btn-row {
-    width: 100%; display: flex; gap: 8px; align-items: stretch;
-  }
+  .push-btn-row { width: 100%; display: flex; gap: 8px; align-items: stretch; }
   .push-action-btn {
-    flex: 1; min-height: 54px; padding: 12px 14px; border: none; border-radius: 13px;
-    background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
-    color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 0.6px;
-    cursor: pointer; box-shadow: 0 6px 20px rgba(6, 182, 212, 0.45);
-    transition: transform 0.05s ease, filter 0.1s ease;
+    flex: 1; min-height: 54px; padding: 10px 14px; border-radius: 4px;
+    background: var(--hud-key); color: var(--hud-ink, #F5F2EB);
+    border: 1px solid var(--hud-rule-hi);
+    border-left: 4px solid var(--red, #D42A1E);
+    border-bottom: 3px solid var(--hud-key-edge);
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 18px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    transition: background-color 0.06s ease, transform 0.05s ease, border-color 0.08s ease;
     touch-action: none;
   }
-  .push-action-btn:active, .push-action-btn.pressed { transform: scale(0.96); filter: brightness(1.22); }
+  .push-action-btn.turbo-active { border-left: 4px solid #44B87D; }
+  .push-action-btn:active, .push-action-btn.pressed {
+    background: var(--red, #D42A1E); color: #FAF8F4;
+    border-color: var(--hud-ink, #F5F2EB); border-bottom-width: 1px;
+    transform: translateY(2px);
+  }
   .push-action-btn.heave-ready {
-    background: linear-gradient(135deg, #f59e0b 0%, #facc15 55%, #ef4444 100%);
-    color: #090d16; box-shadow: 0 0 28px rgba(250, 204, 21, 0.78);
-    animation: pulseWarn 0.35s infinite;
+    background: var(--brass); color: var(--ink, #14181F);
+    border-color: #FAF8F4; border-left: 4px solid var(--red, #D42A1E);
+    border-bottom: 3px solid #7E540B;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+  .push-action-btn.heave-ready:active, .push-action-btn.heave-ready.pressed {
+    background: #C98E24; color: var(--ink, #14181F);
+    border-bottom-width: 1px; transform: translateY(2px);
   }
   .heave-side-btn {
-    display: none; min-width: 126px; min-height: 54px; padding: 10px 12px;
-    border: 2px solid #fef08a; border-radius: 13px;
-    background: linear-gradient(135deg, #facc15 0%, #f97316 100%);
-    color: #090d16; font-size: 14px; font-weight: 900; letter-spacing: 0.5px;
-    cursor: pointer; box-shadow: 0 0 24px rgba(250, 204, 21, 0.8);
-    animation: pulseWarn 0.35s infinite; touch-action: none;
+    display: none; min-width: 132px; min-height: 54px; padding: 10px 12px;
+    border-radius: 4px;
+    background: var(--brass); color: var(--ink, #14181F);
+    border: 1px solid #FAF8F4; border-bottom: 3px solid #7E540B;
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 17px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase;
+    gap: 6px; cursor: pointer;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transition: transform 0.05s ease, background-color 0.06s ease;
+    touch-action: none;
   }
+  .heave-side-btn:active { background: #C98E24; border-bottom-width: 1px; transform: translateY(2px); }
   .heave-side-btn.show { display: inline-flex; align-items: center; justify-content: center; }
 
-  /* Phase 2 On-Screen Flight Controls (Desktop bottom-right, Mobile/Touch dual-thumb corners!) */
+  /* =========================================================================
+     PHASE 2: TACTILE INSTRUMENT FLIGHT SWITCHES (Desktop BR / Touch Dual-Thumb)
+     ========================================================================= */
   .flight-controls {
     position: fixed; bottom: calc(16px + var(--sab)); right: calc(16px + var(--sar));
     left: auto; transform: none;
@@ -283,44 +426,68 @@
   .flight-controls.show { display: flex; }
   .ctrl-pad {
     display: flex; align-items: center; gap: 6px;
-    background: rgba(8, 14, 28, 0.76); backdrop-filter: blur(8px);
-    border: 1px solid var(--border); border-radius: 14px; padding: 7px;
+    background: var(--hud-bg, rgba(20, 24, 31, 0.86));
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    border-radius: 4px; padding: 6px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
     pointer-events: auto; touch-action: none;
   }
   .ctrl-btn {
-    min-width: 72px; height: 46px; padding: 0 10px;
-    background: rgba(24, 38, 68, 0.88); color: var(--text-0);
-    border: 1px solid rgba(100, 130, 180, 0.5); border-radius: 10px;
-    font-size: 11.5px; font-weight: 800; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    line-height: 1.15; transition: transform 0.06s ease, background 0.08s ease;
+    min-width: 74px; height: 48px; padding: 4px 10px;
+    background: var(--hud-key); color: var(--hud-ink, #F5F2EB);
+    border: 1px solid rgba(245, 242, 235, 0.22);
+    border-bottom: 3px solid var(--hud-key-edge);
+    border-radius: 3px;
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase;
+    cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    transition: transform 0.05s ease, background-color 0.06s ease, border-color 0.08s ease;
     touch-action: none;
   }
-  .ctrl-btn small { font-size: 9px; color: var(--text-2); font-family: var(--font-mono); }
-  .ctrl-btn.active, .ctrl-btn:active {
-    background: rgba(6, 182, 212, 0.52); border-color: var(--sky);
-    color: #fff; transform: scale(0.95); box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+  .ctrl-btn .btn-row { display: inline-flex; align-items: center; gap: 4px; }
+  .ctrl-btn small {
+    font-size: 8.5px; color: var(--hud-muted, #A3AAB5);
+    font-family: var(--font-mono, monospace); font-weight: 500; letter-spacing: 0.04em;
   }
+  .ctrl-btn.active, .ctrl-btn:active {
+    background: var(--red, #D42A1E); border-color: var(--hud-ink, #F5F2EB);
+    border-bottom-width: 1px; color: #FAF8F4;
+    transform: translateY(2px);
+  }
+  .ctrl-btn.active small, .ctrl-btn:active small { color: rgba(250, 248, 244, 0.85); }
+
   .ctrl-hint {
     position: fixed; bottom: calc(16px + var(--sab)); left: calc(16px + var(--sal)); z-index: 26;
-    background: rgba(8, 14, 28, 0.78); border: 1px solid rgba(56,86,138,0.45);
-    border-radius: 9px; padding: 7px 11px; font-size: 11px; color: var(--text-2);
-    line-height: 1.45; pointer-events: none; white-space: nowrap;
+    background: var(--hud-bg, rgba(20, 24, 31, 0.86));
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.16));
+    border-radius: 3px; padding: 6px 10px;
+    font-family: var(--font-mono, monospace); font-size: 10px; color: var(--hud-muted, #A3AAB5);
+    letter-spacing: 0.03em; line-height: 1.45; pointer-events: none; white-space: nowrap;
   }
   .ctrl-hint.hidden { display: none; }
   .ctrl-hint kbd {
-    display: inline-block; padding: 1px 5px; border-radius: 4px;
-    background: rgba(255,255,255,0.12); color: #fff; font-family: var(--font-mono);
-    font-size: 10px; font-weight: 700;
+    display: inline-block; padding: 1px 5px; border-radius: 2px;
+    background: rgba(245, 242, 235, 0.10); border: 1px solid rgba(245, 242, 235, 0.22);
+    color: var(--hud-ink, #F5F2EB); font-family: var(--font-mono, monospace);
+    font-size: 9.5px; font-weight: 600;
   }
 
-  /* Pre-Launch Garage Overlay (Desktop Left Card / Mobile Scrollable Bottom Sheet) */
+  /* =========================================================================
+     PRINTED ARCHIVAL FLIGHT-SHEET HANGAR (Warm Paper Surface)
+     ========================================================================= */
   .garage-panel {
     position: fixed; top: calc(58px + var(--sat)); left: calc(14px + var(--sal));
-    bottom: calc(14px + var(--sab)); width: 356px; max-width: calc(100vw - 28px);
-    z-index: 36; background: rgba(9, 15, 29, 0.92); backdrop-filter: blur(14px);
-    border: 1px solid var(--border-hi); border-radius: 14px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    bottom: calc(14px + var(--sab)); width: 358px; max-width: calc(100vw - 28px);
+    z-index: 36;
+    background: var(--paper, #F4F1EA); color: var(--ink, #14181F);
+    border: 1px solid var(--rule-dark, #B5AEA0);
+    border-top: 3px solid var(--red, #D42A1E);
+    border-radius: 4px;
+    box-shadow: 0 18px 42px rgba(14, 18, 24, 0.36);
     display: flex; flex-direction: column; overflow: hidden;
     transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
   }
@@ -328,184 +495,384 @@
     transform: translateX(-110%); opacity: 0; pointer-events: none;
   }
   .sheet-handle {
-    display: none; width: 42px; height: 4px; border-radius: 999px;
-    background: rgba(148, 163, 184, 0.45); margin: 7px auto 2px; flex-shrink: 0;
+    display: none; width: 38px; height: 3px; border-radius: 2px;
+    background: var(--rule-dark, #B5AEA0); margin: 7px auto 2px; flex-shrink: 0;
   }
   .garage-header {
-    padding: 11px 14px 9px;
-    background: linear-gradient(135deg, rgba(239,68,68,0.16), rgba(250,204,21,0.12), rgba(6,182,212,0.16));
-    border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 8px 13px 7px;
+    background: var(--surface, #FAF8F4);
+    border-bottom: 1px solid var(--rule, #D6D0C4);
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
   }
-  .garage-header h2 { font-size: 15px; font-weight: 900; letter-spacing: 0.3px; }
-  .garage-header p { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+  .sheet-eyebrow {
+    font-family: var(--font-mono, monospace); font-size: 9px; font-weight: 600;
+    letter-spacing: 0.10em; text-transform: uppercase; color: var(--ink-3, #7A828F);
+    margin-bottom: 2px;
+  }
+  .garage-header h2 {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 19px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.05;
+    color: var(--ink, #14181F); text-transform: uppercase;
+  }
+  .garage-header p {
+    font-size: 10.5px; color: var(--ink-2, #4A5260); margin-top: 2px;
+  }
+  .stamp-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 3px 7px; border-radius: 2px;
+    font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.07em; text-transform: uppercase; white-space: nowrap;
+    border: 1px solid var(--rule-dark, #B5AEA0);
+    background: var(--surface-2, #EDE8DE); color: var(--ink, #14181F);
+  }
+  .stamp-badge.legal {
+    background: var(--pine-soft, rgba(27, 107, 68, 0.10));
+    border-color: var(--pine, #1B6B44); color: var(--pine, #1B6B44);
+  }
+  .stamp-badge.warn {
+    background: var(--ochre-soft, rgba(168, 98, 10, 0.11));
+    border-color: var(--ochre, #A8620A); color: var(--ochre, #A8620A);
+  }
+  .stamp-badge.cobalt {
+    background: var(--cobalt-soft, rgba(28, 75, 130, 0.10));
+    border-color: var(--cobalt, #1C4B82); color: var(--cobalt, #1C4B82);
+  }
+  .stamp-badge.record {
+    background: var(--red-soft, rgba(212, 42, 30, 0.10));
+    border: 1.5px solid var(--red, #D42A1E); color: var(--red, #D42A1E);
+  }
+
   .garage-body {
-    flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 11px;
+    flex: 1; overflow-y: auto; padding: 8px 13px;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .garage-body::-webkit-scrollbar { width: 6px; }
-  .garage-body::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.3); border-radius: 3px; }
+  .garage-panel input[type="range"] { height: 16px; }
 
   .sec-label {
-    font-size: 10px; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.8px; color: var(--sky); margin-bottom: 5px;
-    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink, #14181F);
+    padding-bottom: 3px; margin-bottom: 5px;
+    border-bottom: 1px solid var(--rule, #D6D0C4);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
   }
-  .preset-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
-  }
+  .sec-num { color: var(--red, #D42A1E); margin-right: 4px; }
+  .sec-meta { font-weight: 500; color: var(--ink-3, #7A828F); letter-spacing: 0.04em; text-transform: none; }
+
+  .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   .preset-chip {
-    background: rgba(18, 29, 52, 0.85); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 8px; cursor: pointer; text-align: left;
-    transition: all 0.12s ease; color: var(--text-0);
+    background: var(--surface, #FAF8F4);
+    border: 1px solid var(--rule, #D6D0C4);
+    border-radius: 3px; padding: 4.5px 7px; cursor: pointer; text-align: left;
+    color: var(--ink, #14181F);
+    transition: background-color 0.1s ease, border-color 0.1s ease, color 0.1s ease;
   }
-  .preset-chip:hover { border-color: var(--sky); background: rgba(26, 42, 74, 0.95); }
+  .preset-chip:hover { border-color: var(--ink-2, #4A5260); background: #FFFFFF; }
   .preset-chip.active {
-    border-color: var(--gold); background: rgba(250, 204, 21, 0.14);
-    box-shadow: 0 0 12px rgba(250, 204, 21, 0.18);
+    background: var(--ink, #14181F); color: var(--paper, #F4F1EA);
+    border-color: var(--ink, #14181F); border-left: 3px solid var(--red, #D42A1E);
+    padding-left: 5px;
   }
-  .preset-chip .p-name { font-size: 11px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .preset-chip .p-tag { font-size: 9.5px; color: var(--text-2); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-  .seg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .seg-btn {
-    padding: 6px 4px; border-radius: 8px; font-size: 10.5px; font-weight: 800;
-    background: rgba(18, 29, 52, 0.85); color: var(--text-1);
-    border: 1px solid var(--border); cursor: pointer; text-align: center;
+  .preset-chip .p-name {
+    font-family: var(--font-ui, sans-serif); font-size: 11px; font-weight: 600;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    transition: all 0.12s ease;
   }
-  .seg-btn.active { background: rgba(6, 182, 212, 0.25); border-color: var(--cyan); color: #fff; }
-  .seg-btn.active-gold { background: rgba(250, 204, 21, 0.2); border-color: var(--gold); color: #fef08a; }
+  .preset-chip .p-num {
+    font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 600;
+    color: var(--red, #D42A1E); margin-right: 3px;
+  }
+  .preset-chip.active .p-num { color: var(--brass); }
+  .preset-chip .p-tag {
+    font-family: var(--font-mono, monospace); font-size: 8.8px;
+    color: var(--ink-3, #7A828F); margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .preset-chip.active .p-tag { color: rgba(244, 241, 234, 0.74); }
 
-  .ctrl-row { display: flex; flex-direction: column; gap: 4px; }
-  .ctrl-row-top { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; }
-  .ctrl-row-top span:last-child { font-family: var(--font-mono); color: var(--gold); }
-  input[type="range"] {
-    width: 100%; accent-color: var(--cyan); cursor: pointer; height: 5px;
+  .seg-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 2px;
+    background: var(--surface-2, #EDE8DE);
+    border: 1px solid var(--rule, #D6D0C4); border-radius: 3px; padding: 2px;
+  }
+  .seg-btn {
+    padding: 4.5px 4px; border-radius: 2px; font-size: 10.5px; font-weight: 600;
+    background: transparent; color: var(--ink-2, #4A5260);
+    border: 1px solid transparent; cursor: pointer; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: background-color 0.1s ease, color 0.1s ease;
+  }
+  .seg-btn:hover { color: var(--ink, #14181F); background: rgba(20, 24, 31, 0.05); }
+  .seg-btn.active {
+    background: var(--ink, #14181F); border-color: var(--ink, #14181F);
+    color: var(--paper, #F4F1EA);
+    box-shadow: inset 0 -2px 0 var(--cobalt, #1C4B82);
+  }
+  .seg-btn.active-gold {
+    background: var(--ink, #14181F); border-color: var(--ink, #14181F);
+    color: var(--paper, #F4F1EA);
+    box-shadow: inset 0 -2px 0 var(--red, #D42A1E);
+  }
+
+  .ctrl-row { display: flex; flex-direction: column; gap: 2px; }
+  .ctrl-row-top {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 11px; font-weight: 500; color: var(--ink-2, #4A5260);
+  }
+  .ctrl-row-top span:last-child {
+    font-family: var(--font-mono, monospace); font-weight: 600;
+    color: var(--ink, #14181F); font-variant-numeric: tabular-nums;
   }
   select.g-select {
-    width: 100%; background: rgba(16, 26, 46, 0.95); color: #fff;
-    border: 1px solid var(--border); border-radius: 7px;
-    padding: 6px 8px; font-size: 11.5px; font-weight: 700; outline: none;
+    width: 100%; font-size: 11px; padding: 4.5px 24px 4.5px 7px;
+    border-radius: 3px;
   }
-  select.g-select:focus { border-color: var(--cyan); }
-  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
 
   .craft-specs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-    background: rgba(6, 11, 22, 0.72); border: 1px solid rgba(56, 86, 138, 0.4);
-    border-radius: 9px; padding: 7px 6px; text-align: center;
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    background: var(--surface, #FAF8F4);
+    border: 1px solid var(--rule, #D6D0C4);
+    border-top: 2px solid var(--ink, #14181F);
+    border-radius: 2px; text-align: center; overflow: hidden;
   }
-  .craft-specs .sp-l { font-size: 9px; color: var(--text-2); text-transform: uppercase; font-weight: 700; }
-  .craft-specs .sp-v { font-family: var(--font-mono); font-size: 11.5px; font-weight: 800; color: #fff; margin-top: 2px; }
+  .craft-specs > div {
+    padding: 5px 4px; border-right: 1px solid var(--rule, #D6D0C4);
+  }
+  .craft-specs > div:last-child { border-right: none; }
+  .craft-specs .sp-l {
+    font-family: var(--font-mono, monospace); font-size: 8.5px; font-weight: 600;
+    color: var(--ink-3, #7A828F); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .craft-specs .sp-v {
+    font-family: var(--font-mono, monospace); font-size: 11px; font-weight: 600;
+    color: var(--ink, #14181F); margin-top: 1px; font-variant-numeric: tabular-nums;
+  }
 
   .garage-footer {
-    padding: 10px 14px 12px; border-top: 1px solid var(--border);
-    background: rgba(7, 12, 24, 0.9); display: flex; flex-direction: column; gap: 6px;
+    padding: 8px 13px 9px;
+    border-top: 1px solid var(--rule, #D6D0C4);
+    background: var(--surface, #FAF8F4);
+    display: flex; flex-direction: column; gap: 5px;
   }
   .launch-big-btn {
-    width: 100%; padding: 12px 16px; border: none; border-radius: 10px;
-    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 48%, #06b6d4 100%);
-    color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 0.6px;
-    cursor: pointer; text-shadow: 0 2px 6px rgba(0,0,0,0.35);
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.35);
-    transition: transform 0.1s ease, filter 0.15s ease;
+    width: 100%; padding: 11px 16px; border-radius: 3px;
+    background: var(--red, #D42A1E); color: #FAF8F4;
+    border: 1px solid #A41E14; border-bottom: 3px solid #7E150E;
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 18px; font-weight: 800; letter-spacing: 0.11em; text-transform: uppercase;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: background-color 0.1s ease, transform 0.06s ease;
   }
-  .launch-big-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .launch-big-btn:active { transform: translateY(0); }
-  .garage-tip { font-size: 10.5px; color: var(--text-2); text-align: center; }
+  .launch-big-btn:hover { background: #BE2217; }
+  .launch-big-btn:active { transform: translateY(1px); border-bottom-width: 1px; }
+  .garage-tip {
+    font-size: 10.5px; color: var(--ink-2, #4A5260); text-align: center; line-height: 1.35;
+  }
 
-  /* Phase 3 Scorecard Modal */
+  /* =========================================================================
+     PHASE 3: OFFICIAL JUDGES' CLIPBOARD SCORESHEET (Archival Paper Modal)
+     ========================================================================= */
   .scorecard-backdrop {
     position: fixed; inset: 0; z-index: 50;
-    background: rgba(4, 8, 18, 0.62); backdrop-filter: blur(6px);
+    background: rgba(14, 18, 24, 0.64);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
     display: none; align-items: center; justify-content: center; padding: 16px;
   }
   .scorecard-backdrop.show { display: flex; }
   .scorecard-modal {
-    width: 560px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
-    background: linear-gradient(180deg, #0f192f 0%, #091020 100%);
-    border: 1px solid var(--border-hi); border-radius: 16px;
-    box-shadow: 0 24px 64px rgba(0,0,0,0.75);
+    width: 568px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
+    background: var(--paper, #F4F1EA); color: var(--ink, #14181F);
+    border: 1px solid var(--rule-dark, #B5AEA0);
+    border-top: 4px solid var(--red, #D42A1E);
+    border-radius: 4px;
+    box-shadow: 0 24px 60px rgba(10, 14, 20, 0.56);
     padding: 18px 20px; display: flex; flex-direction: column; gap: 12px;
   }
-  .sc-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .sc-title { font-size: 19px; font-weight: 900; letter-spacing: 0.3px; }
-  .sc-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; }
-  .sc-badge {
-    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 900;
-    background: rgba(250, 204, 21, 0.2); border: 1px solid var(--gold); color: var(--gold);
-    white-space: nowrap;
+  .sc-top {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    padding-bottom: 10px; border-bottom: 1px solid var(--rule, #D6D0C4);
   }
+  .sc-title {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 24px; font-weight: 800; letter-spacing: 0.05em; line-height: 1.05;
+    color: var(--ink, #14181F); text-transform: uppercase;
+  }
+  .sc-sub {
+    font-family: var(--font-mono, monospace); font-size: 10.5px;
+    color: var(--ink-2, #4A5260); margin-top: 3px;
+  }
+
   .sc-hero {
-    display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px;
-    background: rgba(6, 11, 22, 0.72); border: 1px solid var(--border);
-    border-radius: 12px; padding: 12px; text-align: center;
+    display: grid; grid-template-columns: 1.3fr 1fr 1fr;
+    background: var(--surface, #FAF8F4);
+    border: 1px solid var(--rule, #D6D0C4);
+    border-top: 2px solid var(--ink, #14181F);
+    border-radius: 2px; text-align: center; overflow: hidden;
   }
-  .sc-hero .h-lbl { font-size: 10px; font-weight: 800; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.6px; }
-  .sc-hero .h-val { font-family: var(--font-mono); font-size: 26px; font-weight: 900; color: var(--gold); margin-top: 2px; }
-  .sc-hero .h-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-1); }
+  .sc-hero > div {
+    padding: 10px 8px; border-right: 1px solid var(--rule, #D6D0C4);
+  }
+  .sc-hero > div:last-child { border-right: none; }
+  .sc-hero .h-lbl {
+    font-family: var(--font-mono, monospace); font-size: 9px; font-weight: 600;
+    color: var(--ink-3, #7A828F); text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .sc-hero .h-val {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 32px; font-weight: 800; line-height: 1.05;
+    color: var(--red, #D42A1E); margin-top: 3px; font-variant-numeric: tabular-nums;
+  }
+  .sc-hero .h-val.secondary { font-size: 26px; color: var(--ink, #14181F); }
+  .sc-hero .h-val.pine { font-size: 26px; color: var(--pine, #1B6B44); }
+  .sc-hero .h-sub {
+    font-family: var(--font-mono, monospace); font-size: 10px;
+    color: var(--ink-2, #4A5260); margin-top: 2px; font-variant-numeric: tabular-nums;
+  }
 
   .judges-row {
-    display: grid; grid-template-columns: repeat(3, 1fr) 1.05fr; gap: 8px;
+    display: grid; grid-template-columns: 1fr 150px; gap: 10px; align-items: stretch;
   }
-  .judge-card {
-    background: rgba(20, 32, 58, 0.72); border: 1px solid var(--border);
-    border-radius: 11px; padding: 9px 8px; text-align: center;
+  .judges-list {
+    background: var(--surface, #FAF8F4);
+    border: 1px solid var(--rule, #D6D0C4); border-radius: 3px;
+    display: flex; flex-direction: column;
   }
+  .judge-line {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px;
+    padding: 8px 11px; border-bottom: 1px solid var(--rule, #D6D0C4);
+  }
+  .judge-line:last-child { border-bottom: none; }
+  .judge-line .j-role {
+    font-family: var(--font-mono, monospace); font-size: 10px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink, #14181F);
+  }
+  .judge-line .j-idx { color: var(--red, #D42A1E); margin-right: 5px; }
+  .judge-line .j-note {
+    font-size: 10.5px; color: var(--ink-2, #4A5260); margin-top: 1px; text-transform: capitalize;
+  }
+  .judge-line .j-num {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 24px; font-weight: 800; color: var(--ink, #14181F);
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+
   .judge-card.total {
-    background: linear-gradient(135deg, rgba(239,68,68,0.22), rgba(250,204,21,0.22));
-    border-color: var(--gold);
+    background: var(--ink, #14181F); color: var(--paper, #F4F1EA);
+    border: 2px solid var(--ink, #14181F); border-radius: 3px;
+    padding: 12px 10px; text-align: center;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
   }
-  .judge-card .j-role { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-2); font-weight: 800; }
-  .judge-card .j-num { font-family: var(--font-mono); font-size: 22px; font-weight: 900; color: #fff; margin: 3px 0 1px; }
-  .judge-card.total .j-num { color: var(--gold); }
-  .judge-card .j-note { font-size: 10px; color: var(--text-2); }
+  .judge-card.total .j-role {
+    font-family: var(--font-mono, monospace); font-size: 9px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.11em; color: var(--hud-muted, #A3AAB5);
+  }
+  .judge-card.total .j-num {
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 42px; font-weight: 800; line-height: 0.95;
+    color: #FAF8F4; font-variant-numeric: tabular-nums;
+  }
+  .judge-card.total .j-note {
+    font-family: var(--font-mono, monospace); font-size: 11px; font-weight: 600;
+    color: var(--brass); letter-spacing: 0.06em;
+    padding-top: 4px; border-top: 1px solid rgba(245, 242, 235, 0.2); width: 72%;
+  }
 
   .sc-diag {
-    padding: 9px 12px; border-radius: 10px; font-size: 12px; line-height: 1.4;
-    background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.35);
-    color: var(--text-1);
+    padding: 9px 12px; border-radius: 2px; font-size: 12px; line-height: 1.45;
+    background: var(--surface, #FAF8F4);
+    border: 1px solid var(--rule, #D6D0C4);
+    border-left: 3px solid var(--cobalt, #1C4B82);
+    color: var(--ink-2, #4A5260);
   }
-  .sc-diag.danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
-  .sc-diag.warn { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.45); color: #fef3c7; }
-  .sc-diag strong { color: #fff; }
+  .sc-diag.danger {
+    background: var(--red-soft, rgba(212, 42, 30, 0.08));
+    border-color: rgba(212, 42, 30, 0.28); border-left-color: var(--red, #D42A1E);
+    color: var(--ink, #14181F);
+  }
+  .sc-diag.warn {
+    background: var(--ochre-soft, rgba(168, 98, 10, 0.10));
+    border-color: rgba(168, 98, 10, 0.30); border-left-color: var(--ochre, #A8620A);
+    color: var(--ink, #14181F);
+  }
+  .sc-diag strong {
+    font-family: var(--font-mono, monospace); font-size: 11px; font-weight: 600;
+    letter-spacing: 0.04em; color: var(--ink, #14181F);
+  }
 
   .lb-box {
-    background: rgba(6, 11, 22, 0.65); border: 1px solid rgba(56, 86, 138, 0.4);
-    border-radius: 10px; padding: 9px 11px;
+    background: var(--surface, #FAF8F4);
+    border: 1px solid var(--rule, #D6D0C4);
+    border-radius: 3px; padding: 8px 11px;
   }
-  .lb-head { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.7px; color: var(--sky); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .lb-head {
+    font-family: var(--font-mono, monospace); font-size: 9.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.09em; color: var(--ink-3, #7A828F);
+    padding-bottom: 5px; margin-bottom: 4px;
+    border-bottom: 1px solid var(--rule, #D6D0C4);
+    display: flex; justify-content: space-between;
+  }
   .lb-row {
-    display: grid; grid-template-columns: 24px 1fr 78px 66px; align-items: center;
-    padding: 3px 4px; font-size: 11.5px; border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: grid; grid-template-columns: 28px 1fr 78px 66px; align-items: center;
+    padding: 4px 2px; font-size: 11.5px;
+    border-bottom: 1px solid var(--surface-2, #EDE8DE);
   }
   .lb-row:last-child { border-bottom: none; }
-  .lb-row .lb-d { font-family: var(--font-mono); font-weight: 800; color: var(--gold); text-align: right; }
-  .lb-row .lb-s { font-family: var(--font-mono); font-size: 10.5px; color: #4ade80; text-align: right; }
+  .lb-rank { font-family: var(--font-mono, monospace); font-weight: 600; color: var(--ink-3, #7A828F); }
+  .lb-rank.top { color: var(--red, #D42A1E); }
+  .lb-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink, #14181F); font-weight: 500; }
+  .lb-wr {
+    display: inline-block; margin-left: 5px; padding: 0 4px; border-radius: 2px;
+    font-style: normal; font-family: var(--font-mono, monospace); font-size: 9px; font-weight: 600;
+    background: var(--red-soft, rgba(212, 42, 30, 0.12)); color: var(--red, #D42A1E);
+    border: 1px solid rgba(212, 42, 30, 0.35);
+  }
+  .lb-row .lb-d {
+    font-family: var(--font-mono, monospace); font-weight: 600;
+    color: var(--ink, #14181F); text-align: right; font-variant-numeric: tabular-nums;
+  }
+  .lb-row .lb-s {
+    font-family: var(--font-mono, monospace); font-size: 10.5px; font-weight: 600;
+    color: var(--pine, #1B6B44); text-align: right; font-variant-numeric: tabular-nums;
+  }
 
-  .sc-actions { display: grid; grid-template-columns: 1.2fr 1fr 0.9fr; gap: 8px; }
+  .sc-actions { display: grid; grid-template-columns: 1.25fr 1fr 0.95fr; gap: 8px; }
   .sc-btn {
-    padding: 10px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 800;
-    cursor: pointer; border: 1px solid var(--border); background: rgba(22, 34, 60, 0.9);
-    color: #fff; transition: all 0.12s ease;
+    padding: 10px 12px; border-radius: 3px;
+    font-family: var(--font-display, 'Barlow Condensed', sans-serif);
+    font-size: 14.5px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase;
+    cursor: pointer;
+    border: 1px solid var(--ink, #14181F);
+    background: var(--ink, #14181F); color: var(--paper, #F4F1EA);
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background-color 0.1s ease, border-color 0.1s ease, transform 0.06s ease;
   }
-  .sc-btn:hover { border-color: var(--sky); filter: brightness(1.12); }
+  .sc-btn:hover { background: #262D38; }
+  .sc-btn:active { transform: translateY(1px); }
   .sc-btn.primary {
-    background: linear-gradient(135deg, #06b6d4, #2563eb); border: none;
-    box-shadow: 0 6px 18px rgba(6, 182, 212, 0.35);
+    background: var(--red, #D42A1E); border-color: #A41E14; color: #FAF8F4;
   }
+  .sc-btn.primary:hover { background: #BC2217; }
+  .sc-btn.secondary {
+    background: var(--surface, #FAF8F4); border-color: var(--rule-dark, #B5AEA0);
+    color: var(--ink, #14181F);
+  }
+  .sc-btn.secondary:hover { border-color: var(--ink, #14181F); background: #FFFFFF; }
 
   /* Floating Orbit Return Bar when inspecting post-splash */
   .orbit-bar {
     position: fixed; bottom: calc(18px + var(--sab)); left: 50%; transform: translateX(-50%);
-    z-index: 45; display: none; gap: 8px;
-    background: rgba(8, 14, 28, 0.90); border: 1px solid var(--border-hi);
-    border-radius: 12px; padding: 8px 12px; backdrop-filter: blur(10px);
+    z-index: 45; display: none; gap: 6px;
+    background: var(--hud-bg-hi);
+    border: 1px solid var(--hud-rule, rgba(245, 242, 235, 0.2));
+    border-radius: 4px; padding: 6px 8px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .orbit-bar.show { display: flex; }
 
-  /* Dual-Thumb Corner Controls for Phones & Tablets (coarse pointer or <= 900px) */
+  /* =========================================================================
+     DUAL-THUMB CORNER CONTROLS FOR PHONES & TABLETS (<= 900px or coarse)
+     ========================================================================= */
   @media (max-width: 900px), (pointer: coarse) {
     .ctrl-hint { display: none; }
     .flight-controls {
@@ -514,98 +881,115 @@
       padding: 0 calc(14px + var(--sar)) calc(12px + var(--sab)) calc(14px + var(--sal));
       bottom: 0;
     }
-    .ctrl-pad.pitch-pad { flex-direction: column; gap: 8px; padding: 8px; border-radius: 16px; }
-    .ctrl-pad.steer-pad { flex-direction: row; gap: 8px; padding: 8px; border-radius: 16px; }
-    .ctrl-pad.pitch-pad .ctrl-btn { min-width: 78px; height: 56px; font-size: 12px; }
-    .ctrl-pad.steer-pad .ctrl-btn { min-width: 74px; height: 64px; font-size: 12px; }
+    .ctrl-pad.pitch-pad { flex-direction: column; gap: 7px; padding: 7px; border-radius: 4px; }
+    .ctrl-pad.steer-pad { flex-direction: row; gap: 7px; padding: 7px; border-radius: 4px; }
+    .ctrl-pad.pitch-pad .ctrl-btn { min-width: 80px; height: 56px; font-size: 13.5px; }
+    .ctrl-pad.steer-pad .ctrl-btn { min-width: 76px; height: 64px; font-size: 13.5px; }
     .ctrl-btn small { display: none; }
   }
 
-  /* Phone Portrait & Compact Mobile (360px - 768px) */
+  /* =========================================================================
+     PHONE PORTRAIT & COMPACT MOBILE (360px - 768px)
+     ========================================================================= */
   @media (max-width: 768px) {
-    .topbar { gap: 4px; padding: var(--sat) calc(8px + var(--sar)) 0 calc(8px + var(--sal)); min-height: calc(44px + var(--sat)); }
-    .brand { font-size: 12.5px; gap: 5px; }
-    .brand-badge { width: 22px; height: 22px; font-size: 11px; }
+    .topbar {
+      gap: 4px; padding: var(--sat) calc(8px + var(--sar)) 0 calc(8px + var(--sal));
+      min-height: calc(44px + var(--sat));
+    }
+    .brand { gap: 6px; }
+    .brand-title { font-size: 15px; }
+    .brand-badge { width: 24px; height: 24px; }
+    .brand-badge svg { width: 15px; height: 15px; }
     .brand small, .top-sep, .cam-pills, .btn-txt-hide-sm { display: none; }
     .mobile-only-btn { display: inline-flex; }
-    .hud-btn, a.hud-btn { padding: 5px 8px; font-size: 11px; min-height: 32px; }
+    .hud-btn, a.hud-btn { padding: 5px 8px; font-size: 10.5px; min-height: 32px; }
 
     /* Single compact mobile HUD strip */
     .flight-banner { top: calc(48px + var(--sat)); gap: 4px; width: calc(100vw - 12px); }
-    .telemetry-strip { width: 100%; justify-content: space-between; gap: 4px; padding: 5px 10px; border-radius: 10px; }
+    .telemetry-strip { width: 100%; justify-content: space-between; gap: 4px; padding: 5px 10px; border-radius: 4px; }
     .t-cell { min-width: 0; flex: 1; }
-    .t-cell .lbl { font-size: 8.5px; letter-spacing: 0.4px; }
-    .t-cell .val { font-size: 15px; }
-    .t-cell.dist .val { font-size: 17px; }
-    .t-cell .sub { font-size: 9px; }
-    .t-div { height: 22px; }
-    .wr-progress-wrap { width: 100%; padding: 2px 7px; }
+    .t-cell .lbl { font-size: 8px; letter-spacing: 0.06em; }
+    .t-cell .val { font-size: 18px; }
+    .t-cell.dist .val { font-size: 20px; }
+    .t-cell .sub { font-size: 8.5px; }
+    .t-div { height: 24px; }
+    .wr-progress-wrap { width: 100%; padding: 3px 8px; }
     .wr-label { font-size: 9px; }
     .mobile-status-row { display: flex; }
     .side-gauges { display: none !important; }
 
     .event-toast-stack { top: calc(136px + var(--sat)); }
-    .event-toast { font-size: 12.5px; padding: 5px 12px; }
-    .stall-banner { top: calc(174px + var(--sat)); font-size: 11.5px; padding: 5px 12px; white-space: nowrap; }
+    .event-toast { font-size: 13px; padding: 5px 12px; }
+    .stall-banner { top: calc(174px + var(--sat)); font-size: 13px; padding: 5px 12px; white-space: nowrap; }
 
-    /* Huge thumb PUSH! & HEAVE! buttons */
-    .push-hud { bottom: calc(12px + var(--sab)); padding: 10px 12px; border-radius: 15px; }
-    .push-action-btn, .heave-side-btn { min-height: 60px; font-size: 15px; }
-    .heave-side-btn { min-width: 116px; font-size: 13.5px; }
+    /* Large thumb tactile PUSH & HEAVE switches */
+    .push-hud { bottom: calc(12px + var(--sab)); padding: 10px 12px; border-radius: 4px; }
+    .push-action-btn, .heave-side-btn { min-height: 60px; font-size: 17px; }
+    .heave-side-btn { min-width: 118px; font-size: 15.5px; }
 
-    /* Collapsible Scrollable Bottom-Sheet Garage */
+    /* Printed Flight-Sheet Collapsible Bottom Sheet */
     .garage-panel {
       top: auto; left: 0; right: 0; bottom: 0;
       width: 100%; max-width: 100vw; max-height: 76dvh;
-      border-radius: 18px 18px 0 0; border-bottom: none;
+      border-radius: 8px 8px 0 0; border-bottom: none; border-left: none; border-right: none;
       padding-bottom: var(--sab);
     }
     .garage-panel.hidden { transform: translateY(105%); opacity: 0; }
     .sheet-handle { display: block; }
     .garage-body { -webkit-overflow-scrolling: touch; padding: 8px 12px; gap: 9px; }
     .garage-header { padding: 6px 12px 8px; }
-    .garage-header h2 { font-size: 14px; }
+    .garage-header h2 { font-size: 17px; }
     .garage-header p { display: none; }
     .garage-footer { padding: 8px 12px calc(10px + var(--sab)); }
-    .launch-big-btn { padding: 13px 16px; font-size: 15px; }
+    .launch-big-btn { padding: 12px 16px; font-size: 17px; }
     .garage-tip { font-size: 10px; }
-    .seg-btn { font-size: 10px; padding: 6px 2px; letter-spacing: -0.2px; }
+    .seg-btn { font-size: 10px; padding: 5px 2px; }
 
     /* Scorecard mobile fit */
     .scorecard-backdrop { padding: 10px; align-items: flex-end; }
-    .scorecard-modal { max-height: 88dvh; padding: 14px; border-radius: 16px; gap: 9px; }
-    .sc-title { font-size: 16px; }
-    .sc-hero { padding: 9px 6px; }
-    .sc-hero .h-val { font-size: 21px; }
-    .judges-row { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .scorecard-modal { max-height: 88dvh; padding: 14px; border-radius: 6px; gap: 9px; }
+    .sc-title { font-size: 19px; }
+    .sc-hero > div { padding: 8px 4px; }
+    .sc-hero .h-val { font-size: 24px; }
+    .sc-hero .h-val.secondary, .sc-hero .h-val.pine { font-size: 20px; }
+    .judges-row { grid-template-columns: 1fr; gap: 8px; }
+    .judge-card.total {
+      flex-direction: row; justify-content: space-between; padding: 9px 14px;
+    }
+    .judge-card.total .j-num { font-size: 30px; }
+    .judge-card.total .j-note { border-top: none; padding-top: 0; width: auto; }
     .sc-actions { grid-template-columns: 1fr; gap: 6px; }
   }
 
-  /* Phone Landscape Mode (compact height <= 500px) */
+  /* =========================================================================
+     PHONE LANDSCAPE MODE (compact height <= 500px)
+     ========================================================================= */
   @media (max-height: 500px) and (orientation: landscape) {
     .topbar { min-height: calc(38px + var(--sat)); padding-top: var(--sat); }
     .brand small, .top-sep, .cam-pills, .btn-txt-hide-sm { display: none; }
     .mobile-only-btn { display: inline-flex; }
-    .hud-btn, a.hud-btn { padding: 3px 8px; min-height: 28px; font-size: 10.5px; }
+    .hud-btn, a.hud-btn { padding: 3px 8px; min-height: 28px; font-size: 10px; }
     .flight-banner { top: calc(42px + var(--sat)); gap: 3px; }
-    .telemetry-strip { padding: 3px 12px; gap: 10px; }
-    .t-cell .val { font-size: 14px; }
-    .t-cell.dist .val { font-size: 16px; }
+    .telemetry-strip { padding: 4px 12px; gap: 10px; }
+    .t-cell .val { font-size: 17px; }
+    .t-cell.dist .val { font-size: 19px; }
     .t-cell .sub { display: none; }
-    .wr-progress-wrap { width: 300px; padding: 2px 7px; }
+    .wr-progress-wrap { width: 310px; padding: 2px 8px; }
     .side-gauges { display: none !important; }
     .mobile-status-row { display: flex; }
     .garage-panel {
       top: calc(42px + var(--sat)); left: calc(8px + var(--sal)); bottom: calc(6px + var(--sab));
-      right: auto; width: 320px; max-height: calc(100dvh - 48px); border-radius: 12px;
+      right: auto; width: 320px; max-height: calc(100dvh - 48px); border-radius: 4px;
+      border-left: 1px solid var(--rule-dark, #B5AEA0); border-right: 1px solid var(--rule-dark, #B5AEA0);
+      border-bottom: 1px solid var(--rule-dark, #B5AEA0);
       padding-bottom: 0;
     }
     .garage-panel.hidden { transform: translateX(-110%); }
     .sheet-handle { display: none; }
     .push-hud { bottom: calc(8px + var(--sab)); padding: 8px 12px; width: 390px; }
-    .push-action-btn, .heave-side-btn { min-height: 46px; font-size: 13.5px; }
-    .ctrl-pad.pitch-pad .ctrl-btn { min-width: 66px; height: 46px; }
-    .ctrl-pad.steer-pad .ctrl-btn { min-width: 66px; height: 50px; }
+    .push-action-btn, .heave-side-btn { min-height: 46px; font-size: 15px; }
+    .ctrl-pad.pitch-pad .ctrl-btn { min-width: 68px; height: 46px; }
+    .ctrl-pad.steer-pad .ctrl-btn { min-width: 68px; height: 50px; }
   }
 </style>
 </head>
@@ -613,31 +997,64 @@
 
 <div id="gameCanvasWrap"></div>
 
-<!-- Top Navigation & Camera Bar -->
+<!-- Top Broadcast Instrument Rail -->
 <header class="topbar">
   <div class="brand">
-    <div class="brand-badge">✈</div>
+    <div class="brand-badge" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M12 3.5L22 17.5H16.5L12 12L7.5 17.5H2L12 3.5Z" fill="#FAF8F4"/>
+        <path d="M12 3.5L16.2 9.2L12 7.5L7.8 9.2Z" fill="#D42A1E"/>
+        <rect x="11.2" y="12" width="1.6" height="8" fill="#D42A1E"/>
+      </svg>
+    </div>
     <div>
-      FLUGTAG 3D
+      <div class="brand-title">FLUGTAG 3D</div>
       <small id="topCraftLabel">The Chicken Whisperers</small>
     </div>
   </div>
   <div class="top-sep"></div>
   <div class="cam-pills" id="camButtons">
-    <button class="hud-btn active" data-cam="chase" title="Chase Camera (C)">🎥 <span class="cam-text">Chase</span></button>
-    <button class="hud-btn" data-cam="cockpit" title="Cockpit / Wing Camera (C)">🛩️ <span class="cam-text">Cockpit</span></button>
-    <button class="hud-btn" data-cam="broadcast" title="Pier Broadcast Camera (C)">📡 <span class="cam-text">Broadcast</span></button>
-    <button class="hud-btn" data-cam="orbit" title="Free Orbit Camera (Drag + Scroll)">🌐 <span class="cam-text">Orbit</span></button>
+    <button class="hud-btn active" data-cam="chase" title="Chase Camera (C)">
+      <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><rect x="2" y="4.5" width="8.5" height="7"/><path d="M10.5 7L14 5v6l-3.5-2"/></svg>
+      <span class="cam-text">Chase</span>
+    </button>
+    <button class="hud-btn" data-cam="cockpit" title="Cockpit / Wing Camera (C)">
+      <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><circle cx="8" cy="8" r="5.5"/><path d="M2 8h3.5M10.5 8H14M8 2.5v2M8 11.5v2"/></svg>
+      <span class="cam-text">Cockpit</span>
+    </button>
+    <button class="hud-btn" data-cam="broadcast" title="Pier Broadcast Camera (C)">
+      <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><circle cx="8" cy="8" r="2"/><path d="M4.5 11.5a5 5 0 0 1 0-7M11.5 4.5a5 5 0 0 1 0 7"/></svg>
+      <span class="cam-text">Broadcast</span>
+    </button>
+    <button class="hud-btn" data-cam="orbit" title="Free Orbit Camera (Drag + Scroll)">
+      <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><circle cx="8" cy="8" r="5.5"/><ellipse cx="8" cy="8" rx="5.5" ry="2.2"/></svg>
+      <span class="cam-text">Orbit</span>
+    </button>
   </div>
-  <button class="hud-btn mobile-only-btn" id="btnCamCycleMobile" title="Switch Camera">🎥 Cam</button>
+  <button class="hud-btn mobile-only-btn" id="btnCamCycleMobile" title="Switch Camera">
+    <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><rect x="2" y="4.5" width="8.5" height="7"/><path d="M10.5 7L14 5v6l-3.5-2"/></svg>
+    <span>CAM</span>
+  </button>
   <div class="top-spacer"></div>
-  <button class="hud-btn" id="btnRelaunchTop" title="Instant Relaunch (R)">🔁<span class="btn-txt-hide-sm"> Relaunch</span></button>
-  <button class="hud-btn active" id="btnGarageToggle" title="Open/Close Garage (G)">🛠️<span class="btn-txt-hide-sm"> Garage</span></button>
-  <button class="hud-btn active" id="btnSoundToggle" title="Toggle Web Audio SFX">🔊<span class="btn-txt-hide-sm"> SFX</span></button>
-  <a class="hud-btn lab-link" href="flugtag_simulator.html" title="Open 2D Aero Lab & Sweep Workbench">📐<span class="btn-txt-hide-sm"> 2D Aero Lab</span></a>
+  <button class="hud-btn" id="btnRelaunchTop" title="Instant Relaunch (R)" aria-label="Relaunch">
+    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M13 8a5 5 0 1 1-1.5-3.6L13 6"/><path d="M13 2.5V6H9.5"/></svg>
+    <span class="btn-txt-hide-sm">Relaunch</span>
+  </button>
+  <button class="hud-btn active" id="btnGarageToggle" title="Open/Close Hangar (G)" aria-label="Hangar">
+    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M2 13V6.5L8 3l6 3.5V13"/><path d="M5.5 13V8.5h5V13"/></svg>
+    <span class="btn-txt-hide-sm">Hangar</span>
+  </button>
+  <button class="hud-btn active" id="btnSoundToggle" title="Toggle Web Audio" aria-label="Audio">
+    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M2.5 6h2.7L9 3v10l-3.8-3H2.5V6z"/><path d="M11.6 5.8a3.2 3.2 0 0 1 0 4.4M13.6 4a5.5 5.5 0 0 1 0 8"/></svg>
+    <span class="btn-txt-hide-sm">Audio</span>
+  </button>
+  <a class="hud-btn lab-link" href="flugtag_simulator.html" title="Open 2D Aero Lab &amp; Sweep Workbench" aria-label="2D Aero Lab">
+    <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M2.5 2.5v11h11"/><path d="M4.5 11.5C6.5 6.8 9.2 5.4 13 4.2"/></svg>
+    <span class="btn-txt-hide-sm">2D Lab</span>
+  </a>
 </header>
 
-<!-- Live Top-Center Telemetry & WR Bar -->
+<!-- Live Top-Center Broadcast Telemetry & WR Progress Bar -->
 <div class="flight-banner hidden" id="flightBanner">
   <div class="telemetry-strip">
     <div class="t-cell dist">
@@ -665,9 +1082,9 @@
     </div>
   </div>
   <div class="wr-progress-wrap">
-    <span class="wr-label">🏁 PIER</span>
+    <span class="wr-label">PIER 0M</span>
     <div class="wr-bar-bg"><div class="wr-bar-fill" id="wrBarFill"></div></div>
-    <span class="wr-label" id="wrBarPct">WR 78.64m</span>
+    <span class="wr-label wr-accent" id="wrBarPct">WR 78.64M</span>
   </div>
   <div class="mobile-status-row">
     <span class="mobile-chip" id="mobPhaseChip">READY</span>
@@ -676,7 +1093,7 @@
   </div>
 </div>
 
-<!-- Right-Side Compact Flight Gauges (Desktop) -->
+<!-- Right-Side Compact Flight Instrument Gauges (Desktop) -->
 <aside class="side-gauges hidden" id="sideGauges">
   <div class="phase-pill" id="hudPhase">READY</div>
   <div class="gauge-card">
@@ -689,20 +1106,20 @@
   </div>
   <div class="gauge-card">
     <div class="g-head"><span class="g-title">L/D Glide</span><span class="g-val" id="hudLD">0.0</span></div>
-    <div class="g-head" style="margin-top:5px;margin-bottom:2px;"><span class="g-title">Bank Angle</span><span class="g-val" id="hudBank">0°</span></div>
+    <div class="g-head" style="margin-top:6px;margin-bottom:2px;"><span class="g-title">Bank Angle</span><span class="g-val" id="hudBank">0°</span></div>
     <div class="bank-track"><div class="bank-center"></div><div class="bank-dot" id="bankDot"></div></div>
   </div>
 </aside>
 
-<!-- Event Toasts & Stall Banner -->
+<!-- Broadcast Ticker Toasts & Master Caution Stall Banner -->
 <div class="event-toast-stack" id="toastStack"></div>
-<div class="stall-banner" id="stallBanner">⚠ STALL — LOWER NOSE (▼ DIVE)</div>
+<div class="stall-banner" id="stallBanner">STALL WARNING — LOWER NOSE (DIVE)</div>
 
-<!-- Phase 1 Interactive Ramp Sprint & Lip Heave HUD -->
+<!-- Phase 1 Interactive Ramp Sprint & Lip Heave Console -->
 <div class="push-hud" id="pushHud">
   <div class="push-title">
-    <span id="pushStatusText" style="color:#38bdf8;">TAP RAPIDLY INTO GREEN TURBO!</span>
-    <span id="pushSpeedLive" style="font-family:var(--font-mono);color:#facc15;">0.0 m/s</span>
+    <span id="pushStatusText">TAP INTO GREEN TURBO ZONE</span>
+    <span id="pushSpeedLive">0.0 m/s</span>
   </div>
   <div class="cadence-track">
     <div class="cadence-green" title="TURBO CADENCE ZONE"></div>
@@ -710,65 +1127,84 @@
     <div class="cadence-needle" id="cadenceNeedle"></div>
   </div>
   <div class="push-btn-row">
-    <button class="push-action-btn" id="btnPushAction">🏃 TAP TO PUSH!</button>
-    <button class="heave-side-btn" id="btnHeaveAction">⚡ HEAVE!</button>
+    <button class="push-action-btn" id="btnPushAction">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 4l4 4-4 4M9 4l4 4-4 4"/></svg>
+      <span>TAP TO PUSH</span>
+    </button>
+    <button class="heave-side-btn" id="btnHeaveAction">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 13V3.5M4 7.5L8 3.5l4 4"/></svg>
+      <span>HEAVE</span>
+    </button>
   </div>
 </div>
 
-<!-- Phase 2 Ergonomic Dual-Thumb Flight Controls (Left Thumb = Pitch, Right Thumb = Steer) -->
+<!-- Phase 2 Ergonomic Dual-Thumb Instrument Flight Switches (Left = Pitch, Right = Steer) -->
 <div class="flight-controls" id="flightControls">
   <div class="ctrl-pad pitch-pad">
-    <button class="ctrl-btn" id="btnPitchUp">▲ FLARE<small>W / ↑</small></button>
-    <button class="ctrl-btn" id="btnPitchDown">▼ DIVE<small>S / ↓</small></button>
+    <button class="ctrl-btn" id="btnPitchUp">
+      <span class="btn-row"><svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3.5 10.5L8 5.5l4.5 5"/></svg>FLARE</span>
+      <small>W / UP</small>
+    </button>
+    <button class="ctrl-btn" id="btnPitchDown">
+      <span class="btn-row"><svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M3.5 5.5L8 10.5l4.5-5"/></svg>DIVE</span>
+      <small>S / DN</small>
+    </button>
   </div>
   <div class="ctrl-pad steer-pad">
-    <button class="ctrl-btn" id="btnBankLeft">◀ LEFT<small>A / ←</small></button>
-    <button class="ctrl-btn" id="btnBankRight">RIGHT ▶<small>D / →</small></button>
+    <button class="ctrl-btn" id="btnBankLeft">
+      <span class="btn-row"><svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M10.5 3.5L5.5 8l5 4.5"/></svg>LEFT</span>
+      <small>A / LT</small>
+    </button>
+    <button class="ctrl-btn" id="btnBankRight">
+      <span class="btn-row">RIGHT<svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M5.5 3.5L10.5 8l-5 4.5"/></svg></span>
+      <small>D / RT</small>
+    </button>
   </div>
 </div>
 
 <div class="ctrl-hint hidden" id="ctrlHint">
-  <kbd>SPACE</kbd> Push/Heave · <kbd>W</kbd><kbd>S</kbd> Flare/Dive · <kbd>A</kbd><kbd>D</kbd> Bank · <kbd>C</kbd> Cam · <kbd>R</kbd> Retry
+  <kbd>W</kbd><kbd>S</kbd> Flare/Dive · <kbd>A</kbd><kbd>D</kbd> Bank · <kbd>C</kbd> Cam · <kbd>R</kbd> Relaunch · <kbd>G</kbd> Hangar
 </div>
 
-<!-- Pre-Launch Garage Overlay (Desktop Card / Mobile Bottom Sheet) -->
+<!-- Pre-Launch Printed Flight-Sheet Hangar (Desktop Side Sheet / Mobile Bottom Sheet) -->
 <section class="garage-panel" id="garagePanel">
   <div class="sheet-handle"></div>
   <div class="garage-header">
     <div>
-      <h2>🛠️ FLUGTAG 3D GARAGE</h2>
-      <p>Calibrated v1.1 physics · Drag ocean/craft to orbit</p>
+      <div class="sheet-eyebrow">FLIGHT INSPECTION SHEET · REV 1.1</div>
+      <h2>FLUGTAG 3D HANGAR</h2>
+      <p>Calibrated 6-DOF physics · Drag viewport to orbit</p>
     </div>
-    <div style="display:flex;align-items:center;gap:6px;">
-      <span id="garageLegalBadge" class="sc-badge" style="font-size:10px;">✓ LEGAL</span>
+    <div style="display:flex;align-items:center;gap:6px;padding-top:2px;">
+      <span id="garageLegalBadge" class="stamp-badge legal">US RULES LEGAL</span>
     </div>
   </div>
 
   <div class="garage-body">
     <div>
-      <div class="sec-label"><span>1. Choose Craft Preset</span><span style="color:var(--text-2)">8 Archetypes</span></div>
+      <div class="sec-label"><span><span class="sec-num">01</span>CRAFT ARCHETYPE</span><span class="sec-meta">8 Presets</span></div>
       <div class="preset-grid" id="presetGrid"></div>
     </div>
 
     <div class="two-col">
       <div>
-        <div class="sec-label"><span>Push Mode</span></div>
+        <div class="sec-label"><span><span class="sec-num">02</span>PUSH MODE</span></div>
         <div class="seg-row">
-          <button class="seg-btn active-gold" id="btnPushInteractive" title="Tap SPACE rhythmically + Lip Heave!">⚡ Tap-Sprint</button>
-          <button class="seg-btn" id="btnPushAuto" title="Automatic crew push sprint">🤖 Auto-Push</button>
+          <button class="seg-btn active-gold" id="btnPushInteractive" title="Tap SPACE rhythmically + Lip Heave">Tap-Sprint</button>
+          <button class="seg-btn" id="btnPushAuto" title="Automatic crew push sprint">Auto-Push</button>
         </div>
       </div>
       <div>
-        <div class="sec-label"><span>Flight Assist</span></div>
+        <div class="sec-label"><span><span class="sec-num">03</span>FLIGHT ASSIST</span></div>
         <div class="seg-row">
-          <button class="seg-btn active" id="btnAssistArcade" title="Auto-flare trim + bank stabilization">🎮 Arcade</button>
-          <button class="seg-btn" id="btnAssistPro" title="Raw 6-DOF stick control">✈️ Pro 6-DOF</button>
+          <button class="seg-btn active" id="btnAssistArcade" title="Auto-flare trim + bank stabilization">Arcade</button>
+          <button class="seg-btn" id="btnAssistPro" title="Raw 6-DOF stick control">Pro 6-DOF</button>
         </div>
       </div>
     </div>
 
     <div>
-      <div class="sec-label"><span>2. Push Crew</span><span id="lblCrewSummary">4× Trained</span></div>
+      <div class="sec-label"><span><span class="sec-num">04</span>PUSH CREW</span><span class="sec-meta" id="lblCrewSummary">4× Trained</span></div>
       <div class="two-col">
         <div class="ctrl-row">
           <div class="ctrl-row-top"><span>Pushers</span><span id="valPushers">4</span></div>
@@ -786,7 +1222,7 @@
     </div>
 
     <div>
-      <div class="sec-label"><span>3. Airframe &amp; Structure</span></div>
+      <div class="sec-label"><span><span class="sec-num">05</span>AIRFRAME &amp; STRUCTURE</span></div>
       <div class="ctrl-row" style="margin-bottom:7px;">
         <div class="ctrl-row-top"><span>Wingspan</span><span id="valSpan">8.53 m</span></div>
         <input type="range" id="slSpan" min="3.5" max="10.0" step="0.1" value="8.53">
@@ -808,7 +1244,7 @@
     </div>
 
     <div>
-      <div class="sec-label"><span>4. Harbor Wind</span><span id="lblWindHint">Headwind boosts lift!</span></div>
+      <div class="sec-label"><span><span class="sec-num">06</span>HARBOR WIND</span><span class="sec-meta" id="lblWindHint">Headwind aids lift</span></div>
       <div class="two-col">
         <div class="ctrl-row">
           <div class="ctrl-row-top"><span>Headwind</span><span id="valHeadwind">+2.5 m/s</span></div>
@@ -830,20 +1266,23 @@
   </div>
 
   <div class="garage-footer">
-    <button class="launch-big-btn" id="btnLaunchGame">🚀 LAUNCH FLUGTAG!<span class="btn-txt-hide-sm"> (ENTER)</span></button>
-    <div class="garage-tip">Steer through ✦ Golden Rings &amp; 🌀 Cyan Thermals to smash the 78.64 m WR!</div>
+    <button class="launch-big-btn" id="btnLaunchGame">
+      <span>LAUNCH FLIGHT</span><span class="btn-txt-hide-sm">· ENTER</span>
+    </button>
+    <div class="garage-tip">Steer through Brass Score Rings and Harbor Thermals to beat the 78.64 m record.</div>
   </div>
 </section>
 
-<!-- Phase 3 Official Judges' Scorecard Modal -->
+<!-- Phase 3 Official Judges' Competition Scoresheet Modal -->
 <div class="scorecard-backdrop" id="scorecardBackdrop">
   <div class="scorecard-modal">
     <div class="sc-top">
       <div>
-        <div class="sc-title" id="scHeadline">SPLASHDOWN! OFFICIAL SCORECARD</div>
+        <div class="sheet-eyebrow">OFFICIAL COMPETITION SCORESHEET · HARBOR COURSE</div>
+        <div class="sc-title" id="scHeadline">OFFICIAL FLIGHT SCORECARD</div>
         <div class="sc-sub" id="scCraftSub">The Chicken Whisperers · Long Beach 2013 WR</div>
       </div>
-      <div class="sc-badge" id="scRecordBadge">HARBOR FLIGHT</div>
+      <div class="stamp-badge legal" id="scRecordBadge">HARBOR FLIGHT</div>
     </div>
 
     <div class="sc-hero">
@@ -854,64 +1293,90 @@
       </div>
       <div>
         <div class="h-lbl">Air Time / Peak L/D</div>
-        <div class="h-val" id="scAirTime" style="color:var(--sky);font-size:21px;">9.2 s</div>
+        <div class="h-val secondary" id="scAirTime">9.2 s</div>
         <div class="h-sub" id="scPeakLD">Peak L/D 13.7</div>
       </div>
       <div>
-        <div class="h-lbl">Harbor Bonus</div>
-        <div class="h-val" id="scBonusPts" style="color:#4ade80;font-size:21px;">+1,500</div>
+        <div class="h-lbl">Course Bonus</div>
+        <div class="h-val pine" id="scBonusPts">+1,500</div>
         <div class="h-sub" id="scRingSummary">3 Rings · 1 Thermal</div>
       </div>
     </div>
 
     <div class="judges-row">
-      <div class="judge-card">
-        <div class="j-role">Judge 1 · Distance</div>
-        <div class="j-num" id="jDist">10.0</div>
-        <div class="j-note" id="jDistNote">World Class!</div>
-      </div>
-      <div class="judge-card">
-        <div class="j-role">Judge 2 · Creativity</div>
-        <div class="j-num" id="jCreat">9.2</div>
-        <div class="j-note" id="jCreatNote">Aero Design</div>
-      </div>
-      <div class="judge-card">
-        <div class="j-role">Judge 3 · Showmanship</div>
-        <div class="j-num" id="jShow">9.4</div>
-        <div class="j-note" id="jShowNote">Rings + Flare</div>
+      <div class="judges-list">
+        <div class="judge-line">
+          <div>
+            <div class="j-role"><span class="j-idx">01</span>DISTANCE</div>
+            <div class="j-note" id="jDistNote">World Class</div>
+          </div>
+          <div class="j-num" id="jDist">10.0</div>
+        </div>
+        <div class="judge-line">
+          <div>
+            <div class="j-role"><span class="j-idx">02</span>CREATIVITY</div>
+            <div class="j-note" id="jCreatNote">Aero Design</div>
+          </div>
+          <div class="j-num" id="jCreat">9.2</div>
+        </div>
+        <div class="judge-line">
+          <div>
+            <div class="j-role"><span class="j-idx">03</span>SHOWMANSHIP</div>
+            <div class="j-note" id="jShowNote">Rings + Flare</div>
+          </div>
+          <div class="j-num" id="jShow">9.4</div>
+        </div>
       </div>
       <div class="judge-card total">
         <div class="j-role">Official Total</div>
         <div class="j-num" id="jTotal">28.6</div>
-        <div class="j-note">out of 30.0</div>
+        <div class="j-note">/ 30.0 PTS</div>
       </div>
     </div>
 
     <div class="sc-diag" id="scDiagBox">
-      <strong>CLEAN AERODYNAMIC GLIDE:</strong> Textbook flight!
+      <strong>CLEAN AERODYNAMIC GLIDE:</strong> Textbook flight.
     </div>
 
     <div class="lb-box">
       <div class="lb-head">
-        <span>🏆 Best Harbor Distances (Local Leaderboard)</span>
-        <span id="lbBestSummary">WR: 78.64 m</span>
+        <span>HARBOR LEADERBOARD (LOCAL)</span>
+        <span id="lbBestSummary">WR: 78.64 M</span>
       </div>
       <div id="lbRows"></div>
     </div>
 
     <div class="sc-actions">
-      <button class="sc-btn primary" id="btnRetryModal">🔁 INSTANT RELAUNCH (R)</button>
-      <button class="sc-btn" id="btnGarageModal">🛠️ TUNE IN GARAGE (G)</button>
-      <button class="sc-btn" id="btnOrbitInspect">🌐 ORBIT WRECK</button>
+      <button class="sc-btn primary" id="btnRetryModal">
+        <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><path d="M13 8a5 5 0 1 1-1.5-3.6L13 6"/><path d="M13 2.5V6H9.5"/></svg>
+        <span>RELAUNCH (R)</span>
+      </button>
+      <button class="sc-btn" id="btnGarageModal">
+        <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><path d="M2 13V6.5L8 3l6 3.5V13"/><path d="M5.5 13V8.5h5V13"/></svg>
+        <span>HANGAR (G)</span>
+      </button>
+      <button class="sc-btn secondary" id="btnOrbitInspect">
+        <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="square"><circle cx="8" cy="8" r="5.5"/><ellipse cx="8" cy="8" rx="5.5" ry="2.2"/></svg>
+        <span>ORBIT VIEW</span>
+      </button>
     </div>
   </div>
 </div>
 
 <!-- Post-Splash Orbit Inspection Floating Bar -->
 <div class="orbit-bar" id="orbitBar">
-  <button class="hud-btn active" id="btnShowScorecardAgain">📋 Scorecard</button>
-  <button class="hud-btn" id="btnOrbitRelaunch">🔁 Relaunch (R)</button>
-  <button class="hud-btn" id="btnOrbitGarage">🛠️ Garage (G)</button>
+  <button class="hud-btn active" id="btnShowScorecardAgain">
+    <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><rect x="3" y="2.5" width="10" height="11"/><path d="M5.5 6h5M5.5 8.8h5M5.5 11.2h3"/></svg>
+    <span>Scorecard</span>
+  </button>
+  <button class="hud-btn" id="btnOrbitRelaunch">
+    <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M13 8a5 5 0 1 1-1.5-3.6L13 6"/><path d="M13 2.5V6H9.5"/></svg>
+    <span>Relaunch</span>
+  </button>
+  <button class="hud-btn" id="btnOrbitGarage">
+    <svg class="ico-sm" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M2 13V6.5L8 3l6 3.5V13"/><path d="M5.5 13V8.5h5V13"/></svg>
+    <span>Hangar</span>
+  </button>
 </div>
 
 <script type="module">
@@ -2507,7 +2972,7 @@ function analyzeFlight(res, craft) {
       text: `Lip airspeed (${res.lip_airspeed_ms.toFixed(1)} m/s) was below stall (${res.v_stall_est_ms.toFixed(1)} m/s). Pump Turbo Cadence, add pushers, or dial in headwind!` };
   }
   return { code: 'CLEAN_OPTIMAL_GLIDE', severity: 'clean',
-    title: res.official_distance_m >= WR_DISTANCE_M ? '🏆 WORLD RECORD HARBOR GLIDE!' : 'CLEAN AERODYNAMIC FLIGHT',
+    title: res.official_distance_m >= WR_DISTANCE_M ? 'WORLD RECORD HARBOR GLIDE' : 'CLEAN AERODYNAMIC FLIGHT',
     text: `Flew ${res.official_distance_m.toFixed(1)} m (${(res.official_distance_m * 3.28084).toFixed(0)} ft) in ${res.air_time_s.toFixed(1)} s · Mean L/D ${res.mean_LD.toFixed(1)} (peak ${res.max_LD.toFixed(1)}) · Peak spar load ${(res.peak_load_ratio * 100).toFixed(0)}%.` };
 }
 
@@ -2794,16 +3259,17 @@ function makeWoodPlankTexture() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#9c6b3f';
+  ctx.fillStyle = '#8F7154';
   ctx.fillRect(0, 0, 512, 256);
+  const plankTones = ['#9B7D5E', '#8A6D51', '#947658', '#83664C'];
   for (let y = 0; y < 256; y += 32) {
-    ctx.fillStyle = (y / 32) % 2 === 0 ? '#a87547' : '#946238';
+    ctx.fillStyle = plankTones[(y / 32) % plankTones.length];
     ctx.fillRect(0, y, 512, 30);
-    ctx.fillStyle = '#5c3a1e';
+    ctx.fillStyle = '#4E3B2A';
     ctx.fillRect(0, y + 30, 512, 2);
-    for (let g = 0; g < 18; g++) {
-      ctx.fillStyle = 'rgba(70,40,18,0.12)';
-      ctx.fillRect(Math.random() * 512, y + Math.random() * 28, 30 + Math.random() * 90, 2);
+    for (let g = 0; g < 22; g++) {
+      ctx.fillStyle = g % 3 === 0 ? 'rgba(235, 224, 208, 0.08)' : 'rgba(54, 38, 24, 0.11)';
+      ctx.fillRect(Math.random() * 512, y + Math.random() * 28, 36 + Math.random() * 110, 1.5);
     }
   }
   const tex = new THREE.CanvasTexture(c);
@@ -2812,20 +3278,25 @@ function makeWoodPlankTexture() {
   return tex;
 }
 
-function makeBannerTexture(text, subText, bg1, bg2, textCol = '#ffffff') {
+function makeBannerTexture(text, subText, bg1, bg2, textCol = '#F4F1EA') {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 128;
   const ctx = c.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, 512, 0);
-  grad.addColorStop(0, bg1); grad.addColorStop(0.5, bg2); grad.addColorStop(1, bg1);
-  ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 128);
-  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 6; ctx.strokeRect(4, 4, 504, 120);
+  ctx.fillStyle = bg1;
+  ctx.fillRect(0, 0, 512, 128);
+  // Crisp aviation signal accent bar on left & right edges
+  ctx.fillStyle = bg2;
+  ctx.fillRect(0, 0, 18, 128);
+  ctx.fillRect(494, 0, 18, 128);
+  ctx.strokeStyle = '#E0A438';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, 500, 116);
   ctx.fillStyle = textCol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '900 44px system-ui, sans-serif';
+  ctx.font = '800 42px "Barlow Condensed", "Arial Narrow", sans-serif';
   ctx.fillText(text, 256, subText ? 48 : 64);
   if (subText) {
-    ctx.fillStyle = '#fef08a';
-    ctx.font = '800 24px monospace';
+    ctx.fillStyle = '#E0A438';
+    ctx.font = '600 20px "IBM Plex Mono", monospace';
     ctx.fillText(subText, 256, 94);
   }
   return new THREE.CanvasTexture(c);
@@ -2835,11 +3306,12 @@ function makeBuoyFlagTexture(label) {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 64;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 128, 64);
-  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.strokeRect(3, 3, 122, 58);
-  ctx.fillStyle = '#facc15'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.font = '900 32px monospace';
-  ctx.fillText(label, 64, 34);
+  ctx.fillStyle = '#14181F'; ctx.fillRect(0, 0, 128, 64);
+  ctx.fillStyle = '#D42A1E'; ctx.fillRect(0, 0, 128, 8);
+  ctx.strokeStyle = '#F4F1EA'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, 124, 60);
+  ctx.fillStyle = '#F4F1EA'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '700 30px "IBM Plex Mono", monospace';
+  ctx.fillText(label, 64, 38);
   return new THREE.CanvasTexture(c);
 }
 
@@ -2848,12 +3320,12 @@ function makeSkyTexture() {
   c.width = 32; c.height = 512;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 0, 512);
-  g.addColorStop(0.0, '#0c2d6b');
-  g.addColorStop(0.32, '#1e64b8');
-  g.addColorStop(0.56, '#60b6f0');
-  g.addColorStop(0.74, '#bae6fd');
-  g.addColorStop(0.84, '#fde68a');
-  g.addColorStop(1.0, '#0c4a6e');
+  g.addColorStop(0.0, '#2E5D8B');
+  g.addColorStop(0.30, '#5B8EBC');
+  g.addColorStop(0.56, '#96BFD9');
+  g.addColorStop(0.75, '#B9D5E8');
+  g.addColorStop(0.85, '#E6E0D3');
+  g.addColorStop(1.0, '#1B5682');
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 32, 512);
   return new THREE.CanvasTexture(c);
@@ -2870,11 +3342,11 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.04;
 container.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x8ecae6, 0.0036);
+scene.fog = new THREE.FogExp2(0xB9D5E8, 0.0032);
 
 const initAspect = window.innerWidth / Math.max(window.innerHeight, 1);
 const camera = new THREE.PerspectiveCamera(initAspect < 0.85 ? 68 : 56, initAspect, 0.15, 700);
@@ -2886,15 +3358,15 @@ scene.add(new THREE.Mesh(skyGeo, skyMat));
 
 const sunDisc = new THREE.Mesh(
   new THREE.SphereGeometry(14, 16, 16),
-  new THREE.MeshBasicMaterial({ color: 0xfff7cc, fog: false })
+  new THREE.MeshBasicMaterial({ color: 0xFFF5DF, fog: false })
 );
 sunDisc.position.set(170, 95, -135);
 scene.add(sunDisc);
 
-const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0e7490, 0.92);
+const hemiLight = new THREE.HemisphereLight(0xE8F1F8, 0x1D4C6E, 0.96);
 scene.add(hemiLight);
 
-const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
+const sunLight = new THREE.DirectionalLight(0xFFF6E6, 1.82);
 sunLight.position.set(45, 75, -55);
 sunLight.castShadow = true;
 const shadowRes = isMobilePerf ? 1024 : 2048;
@@ -2910,7 +3382,7 @@ scene.add(sunLight);
 
 // Clouds
 const cloudGroup = new THREE.Group();
-const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0.0 });
+const cloudMat = new THREE.MeshStandardMaterial({ color: 0xF7F4EE, roughness: 0.96, metalness: 0.0 });
 const cloudCount = isMobilePerf ? 12 : 18;
 for (let i = 0; i < cloudCount; i++) {
   const cg = new THREE.Group();
@@ -2926,12 +3398,12 @@ for (let i = 0; i < cloudCount; i++) {
 }
 scene.add(cloudGroup);
 
-// Animated Harbor Ocean
+// Animated Harbor Ocean (Rich Maritime Ocean Blue #1B5682)
 const oceanGeo = new THREE.PlaneGeometry(460, 320, isMobilePerf ? 48 : 76, isMobilePerf ? 34 : 52);
 oceanGeo.rotateX(-Math.PI / 2);
 const oceanBaseY = new Float32Array(oceanGeo.attributes.position.count);
 const oceanMat = new THREE.MeshStandardMaterial({
-  color: 0x0284c7, roughness: 0.22, metalness: 0.25, flatShading: true
+  color: 0x1B5682, roughness: 0.28, metalness: 0.22, flatShading: true
 });
 const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
 oceanMesh.position.set(85, 0, 0);
@@ -2942,17 +3414,17 @@ scene.add(oceanMesh);
 const skylineGroup = new THREE.Group();
 const wallMesh = new THREE.Mesh(
   new THREE.BoxGeometry(22, 3.2, 260),
-  new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
+  new THREE.MeshStandardMaterial({ color: 0x5D666E, roughness: 0.92 })
 );
 wallMesh.position.set(225, 1.2, 0);
 skylineGroup.add(wallMesh);
-const bldColors = [0x475569, 0x64748b, 0x3b4d6b, 0x526583];
+const bldColors = [0x6E7882, 0x7F8992, 0x59646F, 0x8D9396];
 for (let i = 0; i < 28; i++) {
   const h = 8 + ((i * 19) % 34);
   const w = 6 + (i % 4) * 3;
   const b = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, 8 + (i % 3) * 4),
-    new THREE.MeshStandardMaterial({ color: bldColors[i % bldColors.length], roughness: 0.85 })
+    new THREE.MeshStandardMaterial({ color: bldColors[i % bldColors.length], roughness: 0.88 })
   );
   b.position.set(235 + (i % 3) * 9, h * 0.5 + 1.5, -125 + i * 9.5);
   skylineGroup.add(b);
@@ -2975,31 +3447,31 @@ function buildPier(H_ramp) {
   crowdSpectators.length = 0;
 
   const woodTex = makeWoodPlankTexture();
-  // Main 30m Wooden Launch Deck (-30 to 0 in X_gl, width 6.6m in Z_gl)
+  // Main 30m Weathered Cedar Launch Deck (-30 to 0 in X_gl, width 6.6m in Z_gl)
   const deckGeo = new THREE.BoxGeometry(30.0, 0.45, 6.6);
-  const deckMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.78 });
+  const deckMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.84 });
   const deck = new THREE.Mesh(deckGeo, deckMat);
   deck.position.set(-15.0, H_ramp - 0.225, 0);
   deck.receiveShadow = true; deck.castShadow = true;
   pierGroup.add(deck);
 
-  // Red/Gold/Blue Lip Apron + Golden Heave Zone (-4.8m to -0.15m)
+  // Signal Red Lip Apron + Warm Brass Heave Zone (-4.8m to -0.15m)
   const apron = new THREE.Mesh(
     new THREE.BoxGeometry(0.45, 0.45, 6.64),
-    new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.5 })
+    new THREE.MeshStandardMaterial({ color: 0xC8281E, roughness: 0.56 })
   );
   apron.position.set(-0.22, H_ramp - 0.225, 0);
   pierGroup.add(apron);
 
   heaveStripeMat = new THREE.MeshStandardMaterial({
-    color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.32, roughness: 0.4
+    color: 0xD89E34, emissive: 0x8A5A10, emissiveIntensity: 0.18, roughness: 0.52
   });
   const heaveStripe = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.024, 5.8), heaveStripeMat);
   heaveStripe.position.set(-2.5, H_ramp + 0.014, 0);
   pierGroup.add(heaveStripe);
 
-  // Center runway dashed guide line
-  const lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+  // Center runway painted cream guide line
+  const lineMat = new THREE.MeshBasicMaterial({ color: 0xF4F1EA });
   for (let x = -27; x <= -6; x += 3.0) {
     const dash = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.02, 0.18), lineMat);
     dash.position.set(x, H_ramp + 0.014, 0);
@@ -3007,7 +3479,7 @@ function buildPier(H_ramp) {
   }
 
   // Timber Pilings into Water (capped cleanly below deck underside at H_ramp - 0.50 so nothing pokes through!)
-  const pilingMat = new THREE.MeshStandardMaterial({ color: 0x4b3621, roughness: 0.9 });
+  const pilingMat = new THREE.MeshStandardMaterial({ color: 0x4A3B2E, roughness: 0.92 });
   const pilingTop = H_ramp - 0.50;
   const pilingBottom = -3.0;
   const pilingH = Math.max(1.0, pilingTop - pilingBottom);
@@ -3022,8 +3494,8 @@ function buildPier(H_ramp) {
   }
 
   // Pier Safety Railings (from -30 to -3.5)
-  const railMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, metalness: 0.4, roughness: 0.4 });
-  const redMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 });
+  const railMat = new THREE.MeshStandardMaterial({ color: 0x1C4B82, metalness: 0.35, roughness: 0.5 });
+  const redMat = new THREE.MeshStandardMaterial({ color: 0xC8281E, roughness: 0.52 });
   for (const side of [-1, 1]) {
     const zR = side * 3.2;
     const topBar = new THREE.Mesh(new THREE.BoxGeometry(26.2, 0.1, 0.1), railMat);
@@ -3040,7 +3512,7 @@ function buildPier(H_ramp) {
   }
 
   // Start Banner Arch at X = -25
-  const archMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.4 });
+  const archMat = new THREE.MeshStandardMaterial({ color: 0x1D222B, metalness: 0.45, roughness: 0.45 });
   for (const side of [-1, 1]) {
     const col = new THREE.Mesh(new THREE.BoxGeometry(0.35, 5.2, 0.35), archMat);
     col.position.set(-25.0, H_ramp + 2.6, side * 3.4);
@@ -3048,7 +3520,7 @@ function buildPier(H_ramp) {
   }
   const archSign = new THREE.Mesh(
     new THREE.BoxGeometry(0.38, 1.35, 7.2),
-    new THREE.MeshStandardMaterial({ map: makeBannerTexture('FLUGTAG 3D', 'LONG BEACH HARBOR', '#1e3a8a', '#dc2626'), roughness: 0.4 })
+    new THREE.MeshStandardMaterial({ map: makeBannerTexture('FLUGTAG 3D', 'LONG BEACH HARBOR', '#14181F', '#D42A1E'), roughness: 0.48 })
   );
   archSign.position.set(-25.0, H_ramp + 4.8, 0);
   pierGroup.add(archSign);
@@ -3056,7 +3528,7 @@ function buildPier(H_ramp) {
   // Spinning/Billowing Wind Sock at pier lip corner (-0.6, H_ramp, -3.4)
   const mast = new THREE.Mesh(
     new THREE.CylinderGeometry(0.06, 0.08, 4.2, 8),
-    new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 })
+    new THREE.MeshStandardMaterial({ color: 0xD8D4CC, metalness: 0.5, roughness: 0.38 })
   );
   mast.position.set(-0.6, H_ramp + 2.1, -3.45);
   pierGroup.add(mast);
@@ -3070,19 +3542,19 @@ function buildPier(H_ramp) {
   sockCanvas.width = 128; sockCanvas.height = 32;
   const sctx = sockCanvas.getContext('2d');
   for (let i = 0; i < 6; i++) {
-    sctx.fillStyle = i % 2 === 0 ? '#f97316' : '#ffffff';
+    sctx.fillStyle = i % 2 === 0 ? '#D4421E' : '#F4F1EA';
     sctx.fillRect(i * 22, 0, 22, 32);
   }
   const sockMat = new THREE.MeshStandardMaterial({
-    map: new THREE.CanvasTexture(sockCanvas), side: THREE.DoubleSide, roughness: 0.6
+    map: new THREE.CanvasTexture(sockCanvas), side: THREE.DoubleSide, roughness: 0.65
   });
   windsockCone = new THREE.Mesh(sockGeo, sockMat);
   windsockPivot.add(windsockCone);
   pierGroup.add(windsockPivot);
 
   // Waterfront Grandstands + Cheering Spectators flanking the Pier
-  const standMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
-  const shirtCols = [0xef4444, 0xfacc15, 0x38bdf8, 0x22c55e, 0xf97316, 0xa855f7, 0xec4899, 0xffffff];
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x4B535D, roughness: 0.88 });
+  const shirtCols = [0xC8281E, 0xD89E34, 0x1C4B82, 0xF4F1EA, 0x2A6B4A, 0xB85D2A, 0x4A5568, 0xD9D2C5];
   for (const side of [-1, 1]) {
     const zBase = side * 12.5;
     const dock = new THREE.Mesh(new THREE.BoxGeometry(28, 1.4, 9.0), standMat);
@@ -3091,16 +3563,16 @@ function buildPier(H_ramp) {
     pierGroup.add(dock);
 
     for (let row = 0; row < 4; row++) {
-      const bench = new THREE.Mesh(new THREE.BoxGeometry(24, 0.5, 1.3), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(24, 0.5, 1.3), new THREE.MeshStandardMaterial({ color: 0x2B323C, roughness: 0.85 }));
       bench.position.set(-14, 1.6 + row * 0.85, zBase + side * (row * 1.4 - 1.5));
       pierGroup.add(bench);
 
       for (let s = 0; s < 14; s++) {
         const sp = new THREE.Group();
         const col = shirtCols[(s * 3 + row + (side > 0 ? 2 : 0)) % shirtCols.length];
-        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.28), new THREE.MeshStandardMaterial({ color: col }));
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.58, 0.28), new THREE.MeshStandardMaterial({ color: col, roughness: 0.75 }));
         torso.position.y = 0.35;
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 7, 7), new THREE.MeshStandardMaterial({ color: 0xfdba74 }));
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 7, 7), new THREE.MeshStandardMaterial({ color: 0xE8B48A, roughness: 0.75 }));
         head.position.y = 0.82;
         sp.add(torso, head);
         const baseY = 1.9 + row * 0.85;
@@ -3112,7 +3584,7 @@ function buildPier(H_ramp) {
   }
 }
 
-// Harbor Buoys, 78.64m World Record Arch, Golden Rings & Thermal Columns
+// Harbor Buoys, 78.64m World Record Arch, Brass Score Rings & Updraft Columns
 const harborGroup = new THREE.Group();
 scene.add(harborGroup);
 const buoyMeshes = [];
@@ -3132,10 +3604,10 @@ function buildHarborCourse() {
       const bg = new THREE.Group();
       const body = new THREE.Mesh(
         new THREE.CylinderGeometry(0.42, 0.55, 1.05, 10),
-        new THREE.MeshStandardMaterial({ color: d % 20 === 0 ? 0xf97316 : 0xef4444, roughness: 0.4 })
+        new THREE.MeshStandardMaterial({ color: d % 20 === 0 ? 0xC85A17 : 0xC8281E, roughness: 0.48 })
       );
       body.position.y = 0.35;
-      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), new THREE.MeshStandardMaterial({ color: 0xEDE8DE }));
       pole.position.y = 1.55;
       const flag = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.85), new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.DoubleSide }));
       flag.position.set(0, 2.35, 0);
@@ -3147,27 +3619,27 @@ function buildHarborCourse() {
     }
   }
 
-  // Massive 78.64m WORLD RECORD Floating Arch Gate!
+  // 78.64m WORLD RECORD Floating Arch Gate (Signal Red + Brushed Brass)
   const wrGate = new THREE.Group();
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.3 });
-  const redArchMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, emissiveIntensity: 0.25, roughness: 0.35 });
+  const brassArchMat = new THREE.MeshStandardMaterial({ color: 0xD49B35, emissive: 0x6B470C, emissiveIntensity: 0.14, metalness: 0.55, roughness: 0.34 });
+  const redArchMat = new THREE.MeshStandardMaterial({ color: 0xC8281E, emissive: 0x4A0C08, emissiveIntensity: 0.12, roughness: 0.44 });
   for (const side of [-1, 1]) {
     const pontoon = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 2.4), redArchMat);
     pontoon.position.set(0, 0.4, side * 15.5);
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 13.5, 10), goldMat);
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.72, 13.5, 10), brassArchMat);
     tower.position.set(0, 7.2, side * 15.5);
     wrGate.add(pontoon, tower);
   }
   const topBeam = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.1, 32.5), new THREE.MeshStandardMaterial({
-    map: makeBannerTexture('78.64m WORLD RECORD', 'THE CHICKEN WHISPERERS · 2013', '#b91c1c', '#f59e0b', '#ffffff'),
-    emissive: 0x78350f, emissiveIntensity: 0.22
+    map: makeBannerTexture('78.64M WORLD RECORD', 'THE CHICKEN WHISPERERS · 2013', '#14181F', '#D42A1E', '#FAF8F4'),
+    roughness: 0.46
   }));
   topBeam.position.set(0, 14.2, 0);
   wrGate.add(topBeam);
-  // Water-surface glowing WR line
+  // Water-surface WR marker boom
   const wrLine = new THREE.Mesh(
     new THREE.BoxGeometry(0.35, 0.14, 30.0),
-    new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+    new THREE.MeshBasicMaterial({ color: 0xE0A438 })
   );
   wrLine.position.set(0, 0.12, 0);
   wrGate.add(wrLine);
@@ -3177,9 +3649,9 @@ function buildHarborCourse() {
   // Spectator Boats anchored near the channel
   for (const [bx, bz, rot] of [[28, 24, -0.4], [54, -25, 0.5], [84, 24, -0.8], [66, 26, -0.2]]) {
     const boat = new THREE.Group();
-    const hull = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.2, 2.3), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 }));
+    const hull = new THREE.Mesh(new THREE.BoxGeometry(5.8, 1.2, 2.3), new THREE.MeshStandardMaterial({ color: 0xF2EFE8, roughness: 0.55 }));
     hull.position.y = 0.5;
-    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 1.6), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.4 }));
+    const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.3, 1.6), new THREE.MeshStandardMaterial({ color: 0x1C4B82, roughness: 0.48 }));
     cabin.position.set(-0.5, 1.6, 0);
     boat.add(hull, cabin);
     boat.position.set(bx, 0, bz);
@@ -3188,7 +3660,7 @@ function buildHarborCourse() {
     buoyMeshes.push({ mesh: boat, x: bx, z: bz });
   }
 
-  // Collectible Floating Golden Score Rings (placed along reachable 3D glide paths!)
+  // Collectible Brushed Warm-Brass Metallic Score Rings (placed along reachable 3D glide paths)
   const ringDefs = [
     { x: 18, y: 0.0,  alt: 6.2, r: 2.5, pts: 500 },
     { x: 31, y: 4.5,  alt: 5.5, r: 2.6, pts: 600 },
@@ -3199,15 +3671,15 @@ function buildHarborCourse() {
   ];
   gameState.rings = ringDefs.map((rd, idx) => ({ ...rd, id: idx, collected: false }));
   const ringMat = new THREE.MeshStandardMaterial({
-    color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.6, metalness: 0.75, roughness: 0.2
+    color: 0xDDA136, emissive: 0x8F5E10, emissiveIntensity: 0.28, metalness: 0.72, roughness: 0.24
   });
   for (const r of gameState.rings) {
     const rg = new THREE.Group();
-    const torus = new THREE.Mesh(new THREE.TorusGeometry(r.r, 0.22, 12, 28), ringMat.clone());
+    const torus = new THREE.Mesh(new THREE.TorusGeometry(r.r, 0.20, 12, 28), ringMat.clone());
     torus.rotation.y = Math.PI / 2;
     const innerGlow = new THREE.Mesh(
       new THREE.CircleGeometry(r.r * 0.88, 24),
-      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
+      new THREE.MeshBasicMaterial({ color: 0xF5E6C4, transparent: true, opacity: 0.12, side: THREE.DoubleSide })
     );
     innerGlow.rotation.y = Math.PI / 2;
     rg.add(torus, innerGlow);
@@ -3216,7 +3688,7 @@ function buildHarborCourse() {
     ringMeshes.push({ group: rg, data: r });
   }
 
-  // Shimmering Cyan Harbor Thermal Updraft Columns (+0.9 m/s vertical lift!)
+  // Clean Translucent White-Blue Harbor Thermal Updraft Ribbons (+0.9 m/s vertical lift)
   const thermalDefs = [
     { id: 0, x: 25, y: -5.5, radius: 5.2, strength: 0.90, height: 15.0 },
     { id: 1, x: 48, y: 5.8,  radius: 5.6, strength: 0.95, height: 15.0 },
@@ -3227,7 +3699,7 @@ function buildHarborCourse() {
     const tg = new THREE.Group();
     const colMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(th.radius * 0.72, th.radius * 0.95, th.height, 20, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
+      new THREE.MeshBasicMaterial({ color: 0xDDECF7, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false })
     );
     colMesh.position.y = th.height * 0.5;
     tg.add(colMesh);
@@ -3235,8 +3707,8 @@ function buildHarborCourse() {
     const spiralRings = [];
     for (let k = 0; k < 5; k++) {
       const sr = new THREE.Mesh(
-        new THREE.TorusGeometry(th.radius * 0.76, 0.08, 6, 24),
-        new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.55 })
+        new THREE.TorusGeometry(th.radius * 0.76, 0.06, 6, 24),
+        new THREE.MeshBasicMaterial({ color: 0xEDF6FC, transparent: true, opacity: 0.46 })
       );
       sr.rotation.x = Math.PI / 2;
       sr.position.y = (k / 5) * th.height;
@@ -3303,9 +3775,9 @@ function buildTaperedWingHalf(halfSpan, rootC, tipC, sweepDeg, thickness, sideSi
 
 function buildDollySubMesh(craft) {
   const g = new THREE.Group();
-  const frameMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6, roughness: 0.4 });
-  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
-  const hubMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5 });
+  const frameMat = new THREE.MeshStandardMaterial({ color: 0x4A5260, metalness: 0.55, roughness: 0.45 });
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x1A1E24, roughness: 0.88 });
+  const hubMat = new THREE.MeshStandardMaterial({ color: 0xD49B35, metalness: 0.5, roughness: 0.35 });
 
   const wb = craft.wheelbase || 1.5;
   const xF = craft.front_axle_x_from_cg || 0.75;
@@ -3343,6 +3815,18 @@ function buildDollySubMesh(craft) {
   return g;
 }
 
+// Crisp matte painted aviation liveries (international red, cream, navy, aluminum, warm wood, graphite)
+const CRAFT_LIVERIES = {
+  chicken_whisperers:    { wing: '#D9A02B', accent: '#C8281E' }, // Aviation Ochre + Signal Red
+  breeze_rider:          { wing: '#1C4B82', accent: '#F2EFE6' }, // Maritime Navy Sail + Cream
+  barnstormer_biplane:   { wing: '#C8281E', accent: '#F2EFE6' }, // International Red + Cream Trim
+  stealth_manta:         { wing: '#2C3440', accent: '#D42A1E' }, // Matte Graphite + Signal Red
+  flying_couch:          { wing: '#B5522A', accent: '#EDE6D6' }, // Terracotta Rust + Linen
+  featherweight_origami: { wing: '#D6C5A8', accent: '#C8281E' }, // Kraft Timber/Foam + Red Trim
+  tandem_dragonfly:      { wing: '#285F43', accent: '#E0A438' }, // Aviation Pine + Warm Brass
+  carbon_albatross:      { wing: '#2E3642', accent: '#D42A1E' }  // Raw Matte Carbon + Signal Red
+};
+
 function buildCraftMesh(craft) {
   while (craftRoot.children.length > 0) craftRoot.remove(craftRoot.children[0]);
   while (detachedDollyMesh.children.length > 0) detachedDollyMesh.remove(detachedDollyMesh.children[0]);
@@ -3350,19 +3834,29 @@ function buildCraftMesh(craft) {
   craftVisual.wingMaterials = [];
 
   const matInfo = MATERIALS[craft.material_id] || MATERIALS.aluminum_ripstop;
-  const wingBaseHex = craft.material_id === 'cardboard_foam' ? '#d4a373' :
-                      craft.material_id === 'carbon_mylar' ? '#0ea5e9' : craft.livery;
+  const pal = CRAFT_LIVERIES[craft.id] || { wing: '#EDE8DE', accent: '#C8281E' };
+  const wingBaseHex = craft.material_id === 'cardboard_foam' ? '#CBB38E' :
+                      craft.material_id === 'carbon_mylar' ? '#2A313C' :
+                      craft.material_id === 'wood_bamboo_mylar' && craft.id !== 'barnstormer_biplane' && craft.id !== 'stealth_manta' ? '#D4B684' :
+                      pal.wing;
   craftVisual.baseWingColor.set(wingBaseHex);
 
   const wingMatL = new THREE.MeshStandardMaterial({
-    color: wingBaseHex, metalness: matInfo.metalness, roughness: matInfo.roughness, side: THREE.DoubleSide
+    color: wingBaseHex,
+    metalness: Math.min(0.32, matInfo.metalness),
+    roughness: Math.max(0.46, matInfo.roughness),
+    side: THREE.DoubleSide
   });
   const wingMatR = wingMatL.clone();
   craftVisual.wingMaterials.push(wingMatL, wingMatR);
 
-  const frameMat = new THREE.MeshStandardMaterial({ color: matInfo.color, metalness: 0.45, roughness: 0.4 });
-  const accentMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.35, metalness: 0.2 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+  const frameColor = craft.material_id === 'aluminum_ripstop' ? '#C4C8CE' :
+                     craft.material_id === 'wood_bamboo_mylar' ? '#B99464' :
+                     craft.material_id === 'carbon_mylar' ? '#222730' :
+                     craft.material_id === 'cardboard_foam' ? '#B89B72' : '#E5E1D8';
+  const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 0.35, roughness: 0.48 });
+  const accentMat = new THREE.MeshStandardMaterial({ color: pal.accent, roughness: 0.46, metalness: 0.14 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x212730, roughness: 0.65 });
 
   const halfSpan = Math.max(1.2, craft.span * 0.5 - craft.fuselage_width * 0.35);
   const rootY = -craft.wing_z_root; // NED -Z_b -> Three +Y
@@ -3381,7 +3875,7 @@ function buildCraftMesh(craft) {
   leftPivot.add(meshL);
   rightPivot.add(meshR);
 
-  // Racing stripe accent on wings
+  // Aviation trim stripe on wings
   const swTip = Math.tan(craft.sweep_deg * DEG) * halfSpan;
   for (const [piv, sgn] of [[leftPivot, -1], [rightPivot, +1]]) {
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.24, wingThick + 0.03, halfSpan * 0.86), accentMat);
@@ -3389,7 +3883,7 @@ function buildCraftMesh(craft) {
     stripe.rotation.y = -sgn * craft.sweep_deg * DEG;
     piv.add(stripe);
 
-    // Winglets (Chicken Whisperers & Stealth Manta!)
+    // Winglets (Chicken Whisperers & Stealth Manta)
     if ((craft.winglet_height_m || 0) > 0.1) {
       const wh = craft.winglet_height_m;
       const wlet = new THREE.Mesh(new THREE.BoxGeometry(craft.tip_chord * 0.92, wh, 0.07), accentMat);
@@ -3420,7 +3914,7 @@ function buildCraftMesh(craft) {
       piv.add(bStrut);
     } else if (craft.bracing_type === 'wire') {
       const pts = [new THREE.Vector3(0, -0.65, 0), new THREE.Vector3(-swTip * 0.5, 0, sgn * halfSpan * 0.65)];
-      const wire = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xe2e8f0 }));
+      const wire = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xD8D4CC }));
       piv.add(wire);
     }
   }
@@ -3433,7 +3927,7 @@ function buildCraftMesh(craft) {
   craftVisual.leftTipLocal.set(rootX - swTip - 0.3 * craft.tip_chord, rootY + halfSpan * Math.sin(craft.dihedral_deg * DEG), -(zOffset + halfSpan));
   craftVisual.rightTipLocal.set(rootX - swTip - 0.3 * craft.tip_chord, rootY + halfSpan * Math.sin(craft.dihedral_deg * DEG), +(zOffset + halfSpan));
 
-  // Build detachable snapped wing chunk (hidden until mid-air snap!)
+  // Build detachable snapped wing chunk (hidden until mid-air snap)
   const snappedChunk = buildTaperedWingHalf(halfSpan * 0.85, craft.root_chord * 0.8, craft.tip_chord, craft.sweep_deg, wingThick, +1, wingMatR.clone(), true);
   snappedWingPiece.add(snappedChunk);
 
@@ -3450,8 +3944,8 @@ function buildCraftMesh(craft) {
 
   // Fuselage / Novelty Body by visual_style
   if (craft.visual_style === 'couch') {
-    const couchMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.85 });
-    const cushionMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.9 });
+    const couchMat = new THREE.MeshStandardMaterial({ color: 0xB5522A, roughness: 0.88 });
+    const cushionMat = new THREE.MeshStandardMaterial({ color: 0xDFCFAF, roughness: 0.92 });
     const base = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.55, 2.05), couchMat);
     base.position.set(0.0, -0.15, 0); base.castShadow = true;
     const back = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.98, 2.05), couchMat);
@@ -3505,11 +3999,11 @@ function buildCraftMesh(craft) {
     craftRoot.add(hstab, vfin);
   }
 
-  // Pilot Figure (Helmeted Aviator!)
+  // Pilot Figure (Helmeted Aviator in Navy Flight Suit & Cream Helmet)
   const pilotGroup = new THREE.Group();
-  const suitMat = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 });
-  const helmetMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3, roughness: 0.2 });
-  const visorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.9, roughness: 0.1 });
+  const suitMat = new THREE.MeshStandardMaterial({ color: 0x1C4B82, roughness: 0.6 });
+  const helmetMat = new THREE.MeshStandardMaterial({ color: 0xF4F1EA, metalness: 0.2, roughness: 0.3 });
+  const visorMat = new THREE.MeshStandardMaterial({ color: 0x14181F, metalness: 0.8, roughness: 0.18 });
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.52, 6, 10), suitMat);
   const helmet = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 10), helmetMat);
   const visor = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.10, 0.22), visorMat);
@@ -3534,7 +4028,7 @@ function buildCraftMesh(craft) {
     craftVisual.dollyAttachedMesh = dollyM;
     detachedDollyMesh.add(buildDollySubMesh(craft));
   } else if (craft.gear_mode === 'skids') {
-    const skidMat = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.8 });
+    const skidMat = new THREE.MeshStandardMaterial({ color: 0x8A623B, roughness: 0.85 });
     for (const sz of [-0.52, 0.52]) {
       const skid = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.08, 0.14), skidMat);
       skid.position.set(0, -craft.gear_height + 0.04, sz);
@@ -3554,13 +4048,13 @@ function buildPushCrew(numPushers) {
   while (pushCrewGroup.children.length > 0) pushCrewGroup.remove(pushCrewGroup.children[0]);
   pusherUnits.length = 0;
 
-  const jerseyCols = [0xef4444, 0xfacc15, 0x06b6d4, 0x22c55e, 0xf97316];
-  const skinMat = new THREE.MeshStandardMaterial({ color: 0xfdba74, roughness: 0.7 });
-  const shortMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
+  const jerseyCols = [0xC8281E, 0x1C4B82, 0xD49B35, 0xF4F1EA, 0x285F43];
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xE8B48A, roughness: 0.72 });
+  const shortMat = new THREE.MeshStandardMaterial({ color: 0x1C212A, roughness: 0.82 });
 
   for (let i = 0; i < numPushers; i++) {
     const p = new THREE.Group();
-    const jMat = new THREE.MeshStandardMaterial({ color: jerseyCols[i % jerseyCols.length], roughness: 0.5 });
+    const jMat = new THREE.MeshStandardMaterial({ color: jerseyCols[i % jerseyCols.length], roughness: 0.6 });
     const torso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.62, 0.42), jMat);
     torso.position.y = 1.15; torso.rotation.z = -0.35; torso.castShadow = true;
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 9, 9), skinMat);
@@ -3592,14 +4086,14 @@ function createTrailRibbon(colorHex) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geo.setDrawRange(0, 0);
-  const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.78 });
+  const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.72 });
   const line = new THREE.Line(geo, mat);
   line.frustumCulled = false;
   scene.add(line);
   return { line, geo, positions, count: 0, mat };
 }
-const trailLeft = createTrailRibbon(0xe0f2fe);
-const trailRight = createTrailRibbon(0xe0f2fe);
+const trailLeft = createTrailRibbon(0xEEF4F8);
+const trailRight = createTrailRibbon(0xEEF4F8);
 
 function resetTrails() {
   trailLeft.count = 0; trailLeft.geo.setDrawRange(0, 0);
@@ -3620,12 +4114,12 @@ function appendTrailPoint(trail, vec) {
   trail.geo.setDrawRange(0, trail.count);
 }
 
-// General 3D Particle System (water droplets, splinters, golden sparks, WR confetti)
+// General 3D Particle System (water droplets, splinters, brass sparks, WR confetti)
 const fxParticles = [];
 const particleGeo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
 
 function spawnBurst(originVec, count, opts = {}) {
-  const colorList = opts.colors || [0xffffff, 0xbae6fd];
+  const colorList = opts.colors || [0xFFFFFF, 0xDCEAF3];
   const speedMin = opts.speedMin || 3.0;
   const speedMax = opts.speedMax || 10.0;
   const upBias = opts.upBias !== undefined ? opts.upBias : 4.5;
@@ -3654,7 +4148,7 @@ function spawnBurst(originVec, count, opts = {}) {
 // Expanding water foam splash ring
 const splashRings = [];
 function spawnSplashRing(x, z, intensity = 1.0) {
-  const mat = new THREE.MeshBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.85, side: THREE.DoubleSide });
+  const mat = new THREE.MeshBasicMaterial({ color: 0xEDF4F8, transparent: true, opacity: 0.82, side: THREE.DoubleSide });
   const m = new THREE.Mesh(new THREE.RingGeometry(0.6, 1.5, 28), mat);
   m.rotation.x = -Math.PI / 2;
   m.position.set(x, 0.16, z);
@@ -3756,11 +4250,11 @@ function updateGarageSpecsAndPreview() {
 
   const lb = document.getElementById('garageLegalBadge');
   if (comp.isCompliant) {
-    lb.textContent = '✓ US RULES LEGAL';
-    lb.style.background = 'rgba(34,197,94,0.2)'; lb.style.borderColor = '#22c55e'; lb.style.color = '#4ade80';
+    lb.textContent = 'US RULES LEGAL';
+    lb.className = 'stamp-badge legal';
   } else {
-    lb.textContent = '⚠ SANDBOX SPEC';
-    lb.style.background = 'rgba(245,158,11,0.2)'; lb.style.borderColor = '#f59e0b'; lb.style.color = '#fbbf24';
+    lb.textContent = 'SANDBOX SPEC';
+    lb.className = 'stamp-badge warn';
   }
 
   buildPier(en.H_ramp);
@@ -3818,7 +4312,7 @@ function loadPreset(presetId) {
   if (p.envOverride) Object.assign(gameState.env, p.envOverride);
   gameState.pilotMode = p.pilotMode || 'water_flare';
 
-  // Sync garage inputs
+  // Sync hangar inputs
   document.getElementById('slPushers').value = gameState.crew.num_pushers;
   document.getElementById('valPushers').textContent = gameState.crew.num_pushers;
   document.getElementById('selCrewTier').value = p.crewTier || 'varsity_athletes';
@@ -3841,6 +4335,30 @@ function loadPreset(presetId) {
 // =============================================================================
 // GAME FLOW: LAUNCH, INTERACTIVE PUSH, LIVE FLIGHT & SCORECARD
 // =============================================================================
+const SVG_PUSH_CHEVRON = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M4 4l4 4-4 4M9 4l4 4-4 4"/></svg>';
+const SVG_HEAVE_ARROW = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"><path d="M8 13V3.5M4 7.5L8 3.5l4 4"/></svg>';
+const SVG_AUDIO_ON = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M2.5 6h2.7L9 3v10l-3.8-3H2.5V6z"/><path d="M11.6 5.8a3.2 3.2 0 0 1 0 4.4M13.6 4a5.5 5.5 0 0 1 0 8"/></svg>';
+const SVG_AUDIO_OFF = '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square"><path d="M2.5 6h2.7L9 3v10l-3.8-3H2.5V6z"/><path d="M11.5 6l3 4M14.5 6l-3 4"/></svg>';
+
+let _lastPushSwitchMode = '';
+function setPushSwitchMode(mode) {
+  if (mode === _lastPushSwitchMode) return;
+  _lastPushSwitchMode = mode;
+  const pushBtn = document.getElementById('btnPushAction');
+  if (mode === 'heave') {
+    pushBtn.classList.add('heave-ready');
+    pushBtn.classList.remove('turbo-active');
+    pushBtn.innerHTML = `${SVG_HEAVE_ARROW}<span>HEAVE / RELEASE</span>`;
+  } else if (mode === 'turbo') {
+    pushBtn.classList.remove('heave-ready');
+    pushBtn.classList.add('turbo-active');
+    pushBtn.innerHTML = `${SVG_PUSH_CHEVRON}<span>TURBO · KEEP TAPPING</span>`;
+  } else {
+    pushBtn.classList.remove('heave-ready', 'turbo-active');
+    pushBtn.innerHTML = `${SVG_PUSH_CHEVRON}<span>TAP TO PUSH</span>`;
+  }
+}
+
 function setCameraMode(mode) {
   gameState.cameraMode = mode;
   document.querySelectorAll('#camButtons .hud-btn').forEach(b => {
@@ -3852,7 +4370,7 @@ function cycleCamera() {
   const order = ['chase', 'cockpit', 'broadcast', 'orbit'];
   const next = order[(order.indexOf(gameState.cameraMode) + 1) % order.length];
   setCameraMode(next);
-  showToast(`🎥 CAMERA: ${next.toUpperCase()}`, 'cyan');
+  showToast(`CAMERA · ${next.toUpperCase()}`, 'cyan');
 }
 
 function openGarage() {
@@ -3919,23 +4437,25 @@ function startRun() {
   document.getElementById('orbitBar').classList.remove('show');
   document.getElementById('flightBanner').classList.remove('hidden');
   document.getElementById('sideGauges').classList.remove('hidden');
-  document.getElementById('ctrlHint').classList.remove('hidden');
+  document.getElementById('ctrlHint').classList.toggle('hidden', gameState.pushMode === 'interactive');
   document.getElementById('stallBanner').classList.remove('show');
 
   const pushHud = document.getElementById('pushHud');
-  const pushBtn = document.getElementById('btnPushAction');
   document.getElementById('btnHeaveAction').classList.remove('show');
+  document.getElementById('cadenceFill').classList.remove('turbo');
+  _lastPushSwitchMode = '';
   if (gameState.pushMode === 'interactive') {
     pushHud.classList.add('show');
-    pushBtn.classList.remove('heave-ready');
-    pushBtn.textContent = '🏃 TAP TO PUSH!';
-    document.getElementById('pushStatusText').textContent = 'TAP RAPIDLY INTO GREEN TURBO!';
+    setPushSwitchMode('push');
+    const pushLbl = document.getElementById('pushStatusText');
+    pushLbl.textContent = 'TAP INTO GREEN TURBO ZONE';
+    pushLbl.style.color = '';
   } else {
     pushHud.classList.remove('show');
   }
   document.getElementById('flightControls').classList.remove('show');
   document.getElementById('hudStallRef').textContent = `V_s ${gameState.snap.v_stall.toFixed(1)}`;
-  showToast(gameState.pushMode === 'interactive' ? '🏃 TAP TO SPRINT!' : '🚀 AUTO-PUSH LAUNCH!', 'cyan');
+  showToast(gameState.pushMode === 'interactive' ? 'TAP TO SPRINT — BUILD CADENCE' : 'AUTO-PUSH LAUNCH ENGAGED', 'cyan');
 }
 
 function handlePushOrHeaveTap() {
@@ -3947,9 +4467,9 @@ function handlePushOrHeaveTap() {
     gameState.perfectHeave = true;
     gameState.score += 350;
     audio.playHeave();
-    showToast('⚡ PERFECT LIP HEAVE! +350', 'gold');
+    showToast('LIP HEAVE RELEASE · +350', 'gold');
     spawnBurst(craftRoot.position.clone().add(new THREE.Vector3(0, -0.5, 0)), 28, {
-      colors: [0xfacc15, 0xfef08a, 0x38bdf8], speedMin: 3, speedMax: 9, upBias: 4, life: 0.9
+      colors: [0xE0A438, 0xF5E6C4, 0xF4F1EA], speedMin: 3, speedMax: 9, upBias: 4, life: 0.9
     });
     return;
   }
@@ -3984,10 +4504,22 @@ function showScorecard() {
   });
 
   const isWR = res.official_distance_m >= WR_DISTANCE_M;
-  document.getElementById('scHeadline').textContent = isWR ? '🏆 NEW FLUGTAG WORLD RECORD!' : (res.spar_broken ? '💥 MID-AIR SPAR SNAP!' : '🌊 SPLASHDOWN! OFFICIAL SCORECARD');
+  document.getElementById('scHeadline').textContent = isWR ? 'NEW FLUGTAG WORLD RECORD' : (res.spar_broken ? 'MID-AIR SPAR FAILURE' : 'OFFICIAL FLIGHT SCORECARD');
   document.getElementById('scCraftSub').textContent = `${gameState.craft.name} · ${gameState.assistMode === 'arcade' ? 'Arcade Assist' : 'Pro 6-DOF'} · ${gameState.pushMode === 'interactive' ? 'Tap-Sprint' : 'Auto-Push'}`;
   const badge = document.getElementById('scRecordBadge');
-  badge.textContent = isWR ? '🏆 WORLD RECORD!' : (res.official_distance_m >= 50 ? '🥇 GOLD GLIDE' : (res.official_distance_m >= 25 ? '🥈 SOLID FLIGHT' : '💦 CROWD FAVORITE'));
+  if (isWR) {
+    badge.textContent = 'WORLD RECORD';
+    badge.className = 'stamp-badge record';
+  } else if (res.official_distance_m >= 50) {
+    badge.textContent = 'CLASS I GLIDE';
+    badge.className = 'stamp-badge legal';
+  } else if (res.official_distance_m >= 25) {
+    badge.textContent = 'QUALIFIED FLIGHT';
+    badge.className = 'stamp-badge cobalt';
+  } else {
+    badge.textContent = 'CROWD FAVORITE';
+    badge.className = 'stamp-badge warn';
+  }
 
   document.getElementById('scDistM').textContent = `${res.official_distance_m.toFixed(1)} m`;
   document.getElementById('scDistFt').textContent = `${(res.official_distance_m * 3.28084).toFixed(1)} ft`;
@@ -3997,11 +4529,11 @@ function showScorecard() {
   document.getElementById('scRingSummary').textContent = `${gameState.ringsCollected} Rings · ${gameState.thermalsVisited.size} Thermals`;
 
   document.getElementById('jDist').textContent = judges.jDist.toFixed(1);
-  document.getElementById('jDistNote').textContent = isWR ? 'Beat 78.64m!' : `${res.official_distance_m.toFixed(0)}m mark`;
+  document.getElementById('jDistNote').textContent = isWR ? 'Exceeded 78.64 m WR' : `${res.official_distance_m.toFixed(0)} m mark`;
   document.getElementById('jCreat').textContent = judges.jCreat.toFixed(1);
   document.getElementById('jCreatNote').textContent = gameState.craft.visual_style.replace('_', ' ');
   document.getElementById('jShow').textContent = judges.jShow.toFixed(1);
-  document.getElementById('jShowNote').textContent = res.spar_broken ? 'Epic Snap!' : (gameState.perfectHeave ? 'Lip Heave!' : `${gameState.ringsCollected} Rings`);
+  document.getElementById('jShowNote').textContent = res.spar_broken ? 'Mid-Air Snap' : (gameState.perfectHeave ? 'Lip Heave Release' : `${gameState.ringsCollected} Rings`);
   document.getElementById('jTotal').textContent = judges.total.toFixed(1);
 
   const diagBox = document.getElementById('scDiagBox');
@@ -4018,8 +4550,8 @@ function showScorecard() {
   const lbRows = document.getElementById('lbRows');
   lbRows.innerHTML = lb.map((r, i) => `
     <div class="lb-row">
-      <span style="color:${i===0?'#facc15':'#94a3b8'};font-weight:800;">#${i + 1}</span>
-      <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.preset} ${r.wr ? '🏆' : ''}</span>
+      <span class="lb-rank${i === 0 ? ' top' : ''}">#${i + 1}</span>
+      <span class="lb-name">${r.preset}${r.wr ? '<em class="lb-wr">WR</em>' : ''}</span>
       <span class="lb-d">${r.dist.toFixed(1)} m</span>
       <span class="lb-s">${r.judgeTotal.toFixed(1)}/30</span>
     </div>
@@ -4059,13 +4591,15 @@ function updateHUD(snap) {
   document.getElementById('hudAlt').textContent = `${Math.max(0, snap.alt).toFixed(1)} m`;
   document.getElementById('hudAirTime').textContent = `${snap.air_time.toFixed(1)} s air`;
   document.getElementById('hudSpeed').textContent = `${snap.Va.toFixed(1)} m/s`;
-  document.getElementById('hudSpeed').style.color = (snap.lip_crossed && snap.Va < snap.v_stall * 1.03) ? '#f87171' : '#ffffff';
+  document.getElementById('hudSpeed').style.color = (snap.lip_crossed && snap.Va < snap.v_stall * 1.03) ? '#F05A4F' : '';
   document.getElementById('hudScore').textContent = gameState.score.toLocaleString();
   document.getElementById('hudRings').textContent = `${gameState.ringsCollected}/${gameState.rings.length} Rings`;
 
   const wrPct = clamp((distM / WR_DISTANCE_M) * 100, 0, 100);
-  document.getElementById('wrBarFill').style.width = `${wrPct.toFixed(1)}%`;
-  document.getElementById('wrBarPct').textContent = distM >= WR_DISTANCE_M ? '🏆 WR SMASHED!' : `WR ${WR_DISTANCE_M}m (${wrPct.toFixed(0)}%)`;
+  const wrFill = document.getElementById('wrBarFill');
+  wrFill.style.width = `${wrPct.toFixed(1)}%`;
+  wrFill.classList.toggle('wr-smashed', distM >= WR_DISTANCE_M);
+  document.getElementById('wrBarPct').textContent = distM >= WR_DISTANCE_M ? 'WR EXCEEDED' : `WR ${WR_DISTANCE_M}M · ${wrPct.toFixed(0)}%`;
 
   const phaseEl = document.getElementById('hudPhase');
   phaseEl.textContent = snap.phase;
@@ -4090,7 +4624,7 @@ function updateHUD(snap) {
 
   // Sync compact mobile status chips
   const mobPhase = document.getElementById('mobPhaseChip');
-  mobPhase.textContent = snap.stalled ? '⚠ STALL' : snap.phase;
+  mobPhase.textContent = snap.stalled ? 'STALL' : snap.phase;
   mobPhase.className = 'mobile-chip' + (snap.wing_broken || snap.stalled ? ' danger' : (snap.phase === 'TIP-OFF' ? ' warn' : ''));
   const mobSpar = document.getElementById('mobSparChip');
   mobSpar.textContent = `SPAR ${Math.round(sparPct)}%`;
@@ -4142,7 +4676,7 @@ function animate(now) {
       const r = tm.rings[k];
       r.position.y += dtFrame * 3.8;
       if (r.position.y > tm.data.height) r.position.y = 0.2;
-      r.material.opacity = 0.65 * Math.sin((r.position.y / tm.data.height) * Math.PI);
+      r.material.opacity = 0.52 * Math.sin((r.position.y / tm.data.height) * Math.PI);
     }
   }
 
@@ -4170,29 +4704,28 @@ function animate(now) {
         pushMult = clamp(0.45 + gameState.cadence * 0.72, 0.35, 1.08);
       }
 
-      // Check Golden Lip Heave Zone (-4.8m to -0.15m)
+      // Check Lip Heave Zone (-4.8m to -0.15m)
       const inHeave = gameState.snap.X >= -4.8 && gameState.snap.X <= -0.15 && !gameState.heaveDone;
       gameState.heaveWindowActive = inHeave;
-      const pushBtn = document.getElementById('btnPushAction');
       const heaveBtn = document.getElementById('btnHeaveAction');
       const pushLbl = document.getElementById('pushStatusText');
       if (inHeave) {
-        pushBtn.classList.add('heave-ready');
-        pushBtn.textContent = '⚡ HEAVE & RELEASE!';
+        setPushSwitchMode('heave');
         heaveBtn.classList.add('show');
-        pushLbl.textContent = 'GOLDEN LIP ZONE — HEAVE NOW!';
-        pushLbl.style.color = '#facc15';
-        if (heaveStripeMat) heaveStripeMat.emissiveIntensity = 1.2 + Math.sin(clockTime * 22) * 0.5;
+        pushLbl.textContent = 'LIP ZONE — HEAVE NOW';
+        pushLbl.style.color = '#E0A438';
+        if (heaveStripeMat) heaveStripeMat.emissiveIntensity = 0.72 + Math.sin(clockTime * 18) * 0.28;
       } else {
-        pushBtn.classList.remove('heave-ready');
         heaveBtn.classList.remove('show');
-        pushBtn.textContent = inTurbo ? '🔥 TURBO! KEEP TAPPING!' : '🏃 TAP TO PUSH!';
-        pushLbl.textContent = inTurbo ? '🔥 TURBO CADENCE (1.14×)!' : 'TAP RAPIDLY INTO GREEN TURBO!';
-        pushLbl.style.color = inTurbo ? '#4ade80' : '#38bdf8';
-        if (heaveStripeMat) heaveStripeMat.emissiveIntensity = 0.32;
+        setPushSwitchMode(inTurbo ? 'turbo' : 'push');
+        pushLbl.textContent = inTurbo ? 'TURBO CADENCE · 1.14×' : 'TAP INTO GREEN TURBO ZONE';
+        pushLbl.style.color = inTurbo ? '#58C98F' : '#F5F2EB';
+        if (heaveStripeMat) heaveStripeMat.emissiveIntensity = 0.18;
       }
       const pct = clamp(gameState.cadence * 100, 0, 100);
-      document.getElementById('cadenceFill').style.width = `${pct.toFixed(1)}%`;
+      const fillEl = document.getElementById('cadenceFill');
+      fillEl.style.width = `${pct.toFixed(1)}%`;
+      fillEl.classList.toggle('turbo', inTurbo);
       document.getElementById('cadenceNeedle').style.left = `${pct.toFixed(1)}%`;
       document.getElementById('pushSpeedLive').textContent = `${gameState.snap.V_ground.toFixed(1)} m/s`;
     }
@@ -4234,25 +4767,25 @@ function animate(now) {
       const [qx, qy, qz, qw] = eulerNedToGlQuat(s.phi, s.theta, s.psi);
       craftRoot.quaternion.set(qx, qy, qz, qw);
 
-      // Dynamic 3D Wing Flex & Stress Tinting + Mid-Air Snap!
+      // Dynamic 3D Wing Flex & Stress Tinting + Mid-Air Snap
       const baseDihed = gameState.craft.dihedral_deg * DEG;
       const flexVis = clamp(s.flex_rad * 1.45, -0.35, 0.42);
       if (craftVisual.leftWingPivot && craftVisual.rightWingPivot) {
         craftVisual.leftWingPivot.rotation.x = -(baseDihed + flexVis);
         craftVisual.rightWingPivot.rotation.x = +(baseDihed + flexVis + (s.wing_broken ? s.fold_dir * s.gamma_fold * 0.85 : 0));
       }
-      // Stress color glow above 55% spar load
+      // Stress tint above 55% spar load
       const stressT = clamp((s.load_ratio - 0.55) / 0.45, 0, 1);
       for (const wm of craftVisual.wingMaterials) {
-        wm.emissive.setRGB(stressT * 0.85, stressT * 0.14, 0.0);
-        wm.emissiveIntensity = stressT * 0.9;
+        wm.emissive.setRGB(stressT * 0.82, stressT * 0.14, 0.0);
+        wm.emissiveIntensity = stressT * 0.85;
       }
 
-      // Trigger Mid-Air Spar Snap VFX & Detached Spinning Wing!
+      // Trigger Mid-Air Spar Snap VFX & Detached Spinning Wing
       if (s.wing_broken && !gameState.snapTriggeredVisual) {
         gameState.snapTriggeredVisual = true;
         audio.playSparCrack();
-        showToast('💥 WING SPAR SNAPPED MID-AIR!', 'red');
+        showToast('WING SPAR SNAPPED MID-AIR', 'red');
         if (craftVisual.rightWingPivot) craftVisual.rightWingPivot.scale.set(0.35, 1, 0.32);
         snappedWingPiece.visible = true;
         snappedWingPiece.position.copy(craftRoot.position);
@@ -4261,7 +4794,7 @@ function animate(now) {
         snappedWingState.pos.copy(craftRoot.position);
         snappedWingState.vel.set(s.VX * 0.45 - 1.5, Math.max(2.5, -s.VZ + 3.0), s.VY + 3.2);
         snappedWingState.rotVel.set(4.5, 2.8, -5.2);
-        spawnBurst(craftRoot.position, 32, { colors: [0xfacc15, 0xef4444, 0xd4a373, 0xffffff], speedMin: 3, speedMax: 11, upBias: 3, life: 1.4 });
+        spawnBurst(craftRoot.position, 32, { colors: [0xD49B35, 0xC8281E, 0xCBB38E, 0xF4F1EA], speedMin: 3, speedMax: 11, upBias: 3, life: 1.4 });
       }
 
       // Update detached spinning broken wing piece
@@ -4284,8 +4817,9 @@ function animate(now) {
         document.getElementById('pushHud').classList.remove('show');
         document.getElementById('btnHeaveAction').classList.remove('show');
         document.getElementById('flightControls').classList.add('show');
-        if (heaveStripeMat) heaveStripeMat.emissiveIntensity = 0.25;
-        if (!gameState.perfectHeave) showToast(`🛫 AIRBORNE @ ${s.Va.toFixed(1)} m/s!`, 'cyan');
+        document.getElementById('ctrlHint').classList.remove('hidden');
+        if (heaveStripeMat) heaveStripeMat.emissiveIntensity = 0.18;
+        if (!gameState.perfectHeave) showToast(`AIRBORNE · ${s.Va.toFixed(1)} M/S`, 'cyan');
       }
 
       // Detachable Dolly visual
@@ -4308,12 +4842,12 @@ function animate(now) {
         const tipR = craftVisual.rightTipLocal.clone().applyQuaternion(craftRoot.quaternion).add(craftRoot.position);
         appendTrailPoint(trailLeft, tipL);
         appendTrailPoint(trailRight, tipR);
-        const trailCol = s.stalled ? 0xf87171 : (s.thermal_up > 0.25 ? 0x22d3ee : 0xe0f2fe);
+        const trailCol = s.stalled ? 0xD42A1E : (s.thermal_up > 0.25 ? 0xCFE7F5 : 0xEEF4F8);
         trailLeft.mat.color.setHex(trailCol);
         trailRight.mat.color.setHex(trailCol);
       }
 
-      // Collectible Golden Ring collision check
+      // Collectible Brass Score Ring collision check
       if (s.lip_crossed && !s.splashed) {
         for (const rm of ringMeshes) {
           if (rm.data.collected) continue;
@@ -4328,8 +4862,8 @@ function animate(now) {
             const pts = rm.data.pts + (gameState.combo - 1) * 150;
             gameState.score += pts;
             audio.playRingPickup(gameState.combo);
-            showToast(`✦ RING +${pts}${gameState.combo > 1 ? ` (×${gameState.combo} COMBO!)` : ''}`, 'gold');
-            spawnBurst(rm.group.position, 28, { colors: [0xfacc15, 0xfef08a, 0xffffff], speedMin: 3, speedMax: 9, upBias: 3, life: 1.0 });
+            showToast(`RING +${pts}${gameState.combo > 1 ? ` · ${gameState.combo}× COMBO` : ''}`, 'gold');
+            spawnBurst(rm.group.position, 28, { colors: [0xE0A438, 0xF5E6C4, 0xFAF8F4], speedMin: 3, speedMax: 9, upBias: 3, life: 1.0 });
           }
         }
 
@@ -4339,18 +4873,18 @@ function animate(now) {
             if (Math.hypot(s.X - th.x, s.Y - th.y) < th.radius * 1.15 && !gameState.thermalsVisited.has(th.id)) {
               gameState.thermalsVisited.add(th.id);
               gameState.score += 300;
-              showToast('🌀 THERMAL UPDRAFT +0.9 m/s! (+300)', 'cyan');
+              showToast('THERMAL UPDRAFT +0.9 M/S (+300)', 'cyan');
             }
           }
         }
 
-        // 78.64m World Record Arch Celebration!
+        // 78.64m World Record Arch Celebration
         if (!gameState.wrCrossed && s.X >= WR_DISTANCE_M) {
           gameState.wrCrossed = true;
           gameState.score += 2000;
-          showToast('🏆 78.64m WORLD RECORD SMASHED! +2000', 'gold');
+          showToast('78.64M WORLD RECORD EXCEEDED · +2000', 'gold');
           spawnBurst(craftRoot.position, 70, {
-            colors: [0xfacc15, 0xef4444, 0x38bdf8, 0x22c55e, 0xa855f7],
+            colors: [0xD42A1E, 0xE0A438, 0xF4F1EA, 0x1C4B82, 0x1B6B44],
             speedMin: 5, speedMax: 15, upBias: 7, life: 2.2, gravity: 6.5
           });
         }
@@ -4365,7 +4899,7 @@ function animate(now) {
         spawnSplashRing(gx, gz, clamp(imp / 8.0, 0.7, 1.8));
         setTimeout(() => spawnSplashRing(gx, gz, clamp(imp / 10.0, 0.5, 1.4)), 220);
         spawnBurst(new THREE.Vector3(gx, 0.35, gz), isMobilePerf ? 75 : 115, {
-          colors: [0xffffff, 0xe0f2fe, 0x7dd3fc], speedMin: 3.5, speedMax: clamp(imp * 1.4, 7, 18),
+          colors: [0xFFFFFF, 0xE8F1F6, 0xBDD6E6], speedMin: 3.5, speedMax: clamp(imp * 1.4, 7, 18),
           upBias: clamp(imp * 0.9, 5, 13), life: 1.55, scale: 1.35, gravity: 15.0
         });
         document.getElementById('flightControls').classList.remove('show');
@@ -4464,16 +4998,17 @@ function updateViewportSize() {
 }
 
 function initUI() {
-  // Populate 8 Presets
+  // Populate 8 Presets with Swiss tabular index numbering
   const grid = document.getElementById('presetGrid');
-  for (const p of PRESETS) {
+  PRESETS.forEach((p, idx) => {
     const btn = document.createElement('button');
     btn.className = 'preset-chip';
     btn.dataset.preset = p.id;
-    btn.innerHTML = `<div class="p-name">${p.shortName}</div><div class="p-tag">${p.tag}</div>`;
+    const cleanName = p.shortName.replace(/^\d+\.\s*/, '');
+    btn.innerHTML = `<div class="p-name"><span class="p-num">${String(idx + 1).padStart(2, '0')}</span>${cleanName}</div><div class="p-tag">${p.tag}</div>`;
     btn.addEventListener('click', () => { audio.unlock(); loadPreset(p.id); });
     grid.appendChild(btn);
-  }
+  });
 
   // Push Mode & Assist toggles
   document.getElementById('btnPushInteractive').addEventListener('click', () => {
@@ -4497,7 +5032,7 @@ function initUI() {
     document.getElementById('btnAssistArcade').className = 'seg-btn';
   });
 
-  // Garage Sliders & Selects
+  // Hangar Sliders & Selects
   document.getElementById('slPushers').addEventListener('input', (e) => {
     gameState.crew.num_pushers = parseInt(e.target.value, 10);
     document.getElementById('valPushers').textContent = gameState.crew.num_pushers;
@@ -4549,7 +5084,7 @@ function initUI() {
     setCameraMode('orbit');
     document.getElementById('scorecardBackdrop').classList.remove('show');
     document.getElementById('orbitBar').classList.add('show');
-    showToast('🌐 DRAG TO ORBIT · SCROLL TO ZOOM', 'cyan');
+    showToast('DRAG TO ORBIT · SCROLL TO ZOOM', 'cyan');
   });
   document.getElementById('btnShowScorecardAgain').addEventListener('click', () => {
     gameState.mode = 'scorecard';
@@ -4561,7 +5096,9 @@ function initUI() {
     audio.setEnabled(next);
     if (next) audio.unlock();
     e.currentTarget.classList.toggle('active', next);
-    e.currentTarget.innerHTML = next ? '🔊<span class="btn-txt-hide-sm"> SFX</span>' : '🔇<span class="btn-txt-hide-sm"> MUTE</span>';
+    e.currentTarget.innerHTML = next
+      ? `${SVG_AUDIO_ON}<span class="btn-txt-hide-sm">Audio</span>`
+      : `${SVG_AUDIO_OFF}<span class="btn-txt-hide-sm">Mute</span>`;
   });
   document.querySelectorAll('#camButtons .hud-btn').forEach(b => {
     b.addEventListener('click', () => setCameraMode(b.dataset.cam));

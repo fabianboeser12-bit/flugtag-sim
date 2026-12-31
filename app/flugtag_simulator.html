@@ -4,35 +4,43 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Red Bull Flugtag Physics Simulator &amp; Aero Lab</title>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ef4444'/%3E%3Cstop offset='0.55' stop-color='%23f59e0b'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='7' fill='url(%23g)'/%3E%3Cpath d='M5 18.5L26 9.5L17.5 24.5L14.5 18.5L5 18.5Z' fill='%23ffffff'/%3E%3C/svg%3E" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%23FAF8F4' stroke='%2314181F' stroke-width='2'/%3E%3Cpath d='M5 20.5L16 8.5L27 20.5L23.5 22L16 15.5L8.5 22Z' fill='%2314181F'/%3E%3Crect x='14.75' y='8.5' width='2.5' height='15.5' fill='%23D42A1E'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="theme.css">
 <style>
-  :root {
-    --bg-0: #080d18;
-    --bg-1: #0e1627;
-    --bg-2: #152038;
-    --bg-3: #1d2b48;
-    --border: #263659;
-    --border-hi: #3a5282;
-    --text-0: #f1f5f9;
-    --text-1: #cbd5e1;
-    --text-2: #8a9bb8;
-    --accent: #06b6d4;
-    --accent-2: #38bdf8;
-    --gold: #facc15;
-    --green: #22c55e;
-    --amber: #f59e0b;
-    --red: #ef4444;
-    --purple: #a855f7;
-    --orange: #f97316;
-    --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  :where(:root) {
+    --paper: #F4F1EA;
+    --surface: #FAF8F4;
+    --surface-2: #EDE8DE;
+    --ink: #14181F;
+    --ink-2: #4A5260;
+    --ink-3: #7A828F;
+    --rule: #D6D0C4;
+    --rule-dark: #B5AEA0;
+    --red: #D42A1E;
+    --red-soft: rgba(212, 42, 30, 0.10);
+    --cobalt: #1C4B82;
+    --cobalt-soft: rgba(28, 75, 130, 0.10);
+    --ochre: #A8620A;
+    --ochre-soft: rgba(168, 98, 10, 0.11);
+    --pine: #1B6B44;
+    --pine-soft: rgba(27, 107, 68, 0.10);
+    --hud-bg: rgba(20, 24, 31, 0.86);
+    --hud-ink: #F5F2EB;
+    --hud-muted: #A3AAB5;
+    --hud-rule: rgba(245, 242, 235, 0.16);
+    --font-display: 'Barlow Condensed', 'DIN Condensed', 'Bahnschrift', 'Arial Narrow', sans-serif;
+    --font-ui: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --radius-xs: 2px;
+    --radius-sm: 4px;
+    --radius-md: 6px;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     width: 100%; height: 100%; height: 100dvh; overflow: hidden;
-    background: var(--bg-0); color: var(--text-0);
-    font-family: var(--font-ui); font-size: 13px;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--font-ui); font-size: 13px; line-height: 1.4;
     -webkit-font-smoothing: antialiased;
     user-select: none;
     overscroll-behavior: none;
@@ -41,92 +49,127 @@
     touch-action: manipulation;
   }
 
+  .ico {
+    width: 13px; height: 13px; flex-shrink: 0; display: block;
+  }
+  .ico-sm {
+    width: 11px; height: 11px; flex-shrink: 0; display: block;
+  }
+
   /* Layout Shell */
   .app-shell {
     display: flex; flex-direction: column;
     width: 100%; height: 100vh; height: 100dvh; overflow: hidden;
+    background: var(--paper);
   }
 
-  /* Top Bar */
+  /* Top Bar — Swiss Instrument Header */
   .topbar {
     min-height: 46px;
-    background: linear-gradient(180deg, #121c31 0%, #0d1526 100%);
-    border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; gap: 6px;
-    padding: max(5px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 5px max(10px, env(safe-area-inset-left));
+    background: var(--surface);
+    border-bottom: 1px solid var(--rule-dark);
+    display: flex; align-items: center; gap: 7px;
+    padding: max(5px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 5px max(12px, env(safe-area-inset-left));
     z-index: 30;
   }
   .brand {
-    display: flex; align-items: center; gap: 7px;
-    font-weight: 800; letter-spacing: 0.3px; font-size: 13px;
+    display: flex; align-items: center; gap: 8px;
     white-space: nowrap; flex-shrink: 0;
   }
   .brand-badge {
-    width: 24px; height: 24px; border-radius: 6px;
-    background: linear-gradient(135deg, #ef4444 0%, #f59e0b 55%, #06b6d4 100%);
-    display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #fff;
-    box-shadow: 0 0 12px rgba(6, 182, 212, 0.35);
+    width: 26px; height: 26px; border-radius: var(--radius-xs);
+    background: var(--ink); border: 1px solid var(--ink);
+    display: grid; place-items: center; flex-shrink: 0;
   }
-  .brand small { color: var(--accent); font-weight: 600; font-size: 9.5px; letter-spacing: 0.8px; text-transform: uppercase; display: block; line-height: 1; }
+  .brand-badge svg { width: 18px; height: 18px; }
+  .brand-text {
+    display: flex; flex-direction: column; line-height: 1.05;
+  }
+  .brand-full-title, .brand-short-title {
+    font-family: var(--font-display); font-weight: 800; font-size: 16px;
+    letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink);
+  }
+  .brand small {
+    font-family: var(--font-mono); color: var(--ink-3); font-weight: 500;
+    font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase;
+    display: block; line-height: 1.1; margin-top: 1px;
+  }
 
-  .top-group { display: flex; align-items: center; gap: 5px; min-width: 0; flex-shrink: 1; }
-  .top-sep { width: 1px; height: 20px; background: var(--border); margin: 0 1px; flex-shrink: 0; }
+  .top-group { display: flex; align-items: center; gap: 6px; min-width: 0; flex-shrink: 1; }
+  .top-sep { width: 1px; height: 22px; background: var(--rule); margin: 0 2px; flex-shrink: 0; }
   .top-spacer { flex: 1 1 8px; min-width: 4px; }
 
   select.compact-select {
-    background: var(--bg-2); color: var(--text-0);
-    border: 1px solid var(--border); border-radius: 6px;
-    padding: 4px 6px; font-size: 11.5px; font-weight: 600;
-    cursor: pointer; outline: none; max-width: 162px; min-width: 100px;
+    background-color: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
+    padding: 4px 24px 4px 7px; font-family: var(--font-ui);
+    font-size: 11.5px; font-weight: 600; line-height: 1.3;
+    cursor: pointer; outline: none; max-width: 172px; min-width: 108px;
     text-overflow: ellipsis;
   }
-  select.compact-select:hover, select.compact-select:focus { border-color: var(--accent); }
+  select.compact-select:hover { border-color: var(--ink); }
+  select.compact-select:focus { border-color: var(--cobalt); }
 
   .pill-btn {
-    background: var(--bg-2); color: var(--text-1);
-    border: 1px solid var(--border); border-radius: 6px;
-    padding: 4px 7px; font-size: 11px; font-weight: 700;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
-    transition: all 0.14s ease; white-space: nowrap; flex-shrink: 0;
-    text-decoration: none;
+    background: var(--surface); color: var(--ink-2);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
+    padding: 4px 8px; font-family: var(--font-ui); font-size: 11px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    white-space: nowrap; flex-shrink: 0; text-decoration: none;
   }
-  .pill-btn:hover { background: var(--bg-3); color: #fff; border-color: var(--border-hi); }
-  .pill-btn.active { background: rgba(6,182,212,0.18); color: var(--accent-2); border-color: var(--accent); }
-  .pill-btn.sandbox-on { background: rgba(245,158,11,0.2); color: var(--gold); border-color: var(--amber); }
+  .pill-btn:hover { background: var(--surface-2); color: var(--ink); border-color: var(--ink); }
+  .pill-btn.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .pill-btn.active:hover { background: #262C37; color: var(--surface); }
+  .pill-btn.sandbox-on {
+    background: var(--ochre-soft); color: var(--ochre); border-color: var(--ochre);
+  }
   .pill-btn.game3d-link {
-    background: linear-gradient(135deg, rgba(168,85,247,0.24) 0%, rgba(6,182,212,0.24) 100%);
-    color: #e9d5ff; border-color: rgba(168,85,247,0.65);
+    background: var(--cobalt-soft); color: var(--cobalt);
+    border-color: rgba(28, 75, 130, 0.38);
+    font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 9px;
   }
   .pill-btn.game3d-link:hover {
-    background: linear-gradient(135deg, rgba(168,85,247,0.42) 0%, rgba(6,182,212,0.38) 100%);
-    color: #fff; border-color: #c084fc;
+    background: var(--cobalt); color: var(--surface); border-color: var(--cobalt);
   }
 
   .compliance-pill {
-    padding: 4px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-    letter-spacing: 0.25px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 8px; border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     border: 1px solid transparent; position: relative; white-space: nowrap; flex-shrink: 0;
   }
-  .compliance-pill.legal { background: rgba(34,197,94,0.14); color: #4ade80; border-color: rgba(34,197,94,0.45); }
-  .compliance-pill.violation { background: rgba(239,68,68,0.18); color: #f87171; border-color: rgba(239,68,68,0.55); animation: pulseRed 1.8s infinite; }
-  .compliance-pill.sandbox { background: rgba(245,158,11,0.18); color: #fbbf24; border-color: rgba(245,158,11,0.55); }
-  @keyframes pulseRed { 0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.35); } 50% { box-shadow: 0 0 0 5px rgba(239,68,68,0); } }
+  .status-dot {
+    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;
+    background: currentColor; display: inline-block;
+  }
+  .compliance-pill.legal {
+    background: var(--pine-soft); color: var(--pine); border-color: rgba(27, 107, 68, 0.35);
+  }
+  .compliance-pill.violation {
+    background: var(--red-soft); color: var(--red); border-color: var(--red);
+  }
+  .compliance-pill.sandbox {
+    background: var(--ochre-soft); color: var(--ochre); border-color: rgba(168, 98, 10, 0.40);
+  }
 
   .launch-cta {
-    background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
-    color: #fff; border: none; border-radius: 7px;
-    padding: 6px 12px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.4px;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
-    box-shadow: 0 2px 12px rgba(6,182,212,0.4);
-    transition: transform 0.1s ease, filter 0.15s ease;
+    background: var(--red); color: var(--surface);
+    border: 1px solid var(--red); border-radius: var(--radius-xs);
+    padding: 5px 13px; font-family: var(--font-display); font-size: 13.5px;
+    font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: background-color 0.12s ease, transform 0.08s ease;
     white-space: nowrap; flex-shrink: 0;
   }
-  .launch-cta:hover { filter: brightness(1.12); transform: translateY(-1px); }
-  .launch-cta:active { transform: translateY(0); }
+  .launch-cta:hover { background: #B82218; border-color: #B82218; }
+  .launch-cta:active { transform: translateY(1px); }
 
   @media (max-width: 1240px) {
     .brand small, .top-sep { display: none; }
-    select.compact-select { max-width: 138px; }
+    select.compact-select { max-width: 140px; }
   }
   @media (max-width: 1000px) {
     .topbar { flex-wrap: wrap; row-gap: 5px; }
@@ -135,16 +178,24 @@
 
   /* Compliance Popover */
   .popover {
-    position: fixed; top: 54px; right: 160px; width: 320px;
-    background: #10192b; border: 1px solid var(--border-hi);
-    border-radius: 10px; padding: 12px; z-index: 100;
-    box-shadow: 0 16px 40px rgba(0,0,0,0.55); display: none;
+    position: fixed; top: 52px; right: 160px; width: 326px;
+    background: var(--surface); border: 1px solid var(--ink);
+    border-radius: var(--radius-sm); padding: 12px 14px; z-index: 100;
+    box-shadow: 0 10px 28px rgba(20, 24, 31, 0.16); display: none;
   }
   .popover.open { display: block; }
-  .popover h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-2); margin-bottom: 8px; }
-  .rule-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
-  .rule-row .ok { color: var(--green); font-weight: 700; }
-  .rule-row .bad { color: var(--red); font-weight: 700; }
+  .popover h4 {
+    font-family: var(--font-display); font-size: 13px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink);
+    padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1.5px solid var(--ink);
+  }
+  .rule-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0; border-bottom: 1px solid var(--rule); font-size: 11.5px; color: var(--ink);
+  }
+  .rule-row small { color: var(--ink-3); font-family: var(--font-mono); font-size: 10px; }
+  .rule-row .ok { color: var(--pine); font-family: var(--font-mono); font-weight: 600; font-size: 11px; }
+  .rule-row .bad { color: var(--red); font-family: var(--font-mono); font-weight: 600; font-size: 11px; }
   .popover-actions { display: flex; gap: 6px; margin-top: 10px; }
 
   /* Main Body */
@@ -152,10 +203,10 @@
     flex: 1; display: flex; min-height: 0; overflow: hidden;
   }
 
-  /* Left Sidebar */
+  /* Left Sidebar — Ruled Flight-Test Workbench (Zero Nested Cards) */
   .sidebar {
     width: 348px; min-width: 348px;
-    background: var(--bg-1); border-right: 1px solid var(--border);
+    background: var(--surface); border-right: 1px solid var(--rule-dark);
     display: flex; flex-direction: column; overflow: hidden;
     transition: width 0.2s ease, min-width 0.2s ease;
   }
@@ -163,130 +214,219 @@
 
   .sidebar-tabs {
     display: grid; grid-template-columns: repeat(3, 1fr);
-    background: var(--bg-0); border-bottom: 1px solid var(--border);
-    padding: 4px; gap: 4px;
+    background: var(--paper); border-bottom: 1px solid var(--rule-dark);
+    padding: 0; gap: 0;
   }
   .stab {
-    background: transparent; color: var(--text-2); border: 1px solid transparent;
-    border-radius: 6px; padding: 7px 4px; font-size: 11px; font-weight: 700;
-    cursor: pointer; text-align: center; transition: all 0.14s;
+    background: transparent; color: var(--ink-2);
+    border: none; border-bottom: 2px solid transparent; border-right: 1px solid var(--rule);
+    border-radius: 0; padding: 9px 4px 8px;
+    font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    cursor: pointer; text-align: center; transition: color 0.12s ease, background-color 0.12s ease;
   }
-  .stab:hover { color: var(--text-0); background: rgba(255,255,255,0.04); }
-  .stab.active { background: var(--bg-2); color: var(--accent-2); border-color: var(--border-hi); }
+  .stab:last-child { border-right: none; }
+  .stab:hover { color: var(--ink); background: var(--surface-2); }
+  .stab.active {
+    background: var(--surface); color: var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
 
   .sidebar-scroll {
-    flex: 1; overflow-y: auto; padding: 10px 11px 16px;
-    scrollbar-width: thin; scrollbar-color: var(--border-hi) transparent;
+    flex: 1; overflow-y: auto; padding: 0 0 18px;
+    scrollbar-width: thin; scrollbar-color: var(--rule-dark) transparent;
   }
   .sidebar-scroll::-webkit-scrollbar { width: 6px; }
-  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--border-hi); border-radius: 3px; }
+  .sidebar-scroll::-webkit-scrollbar-thumb { background: var(--rule-dark); border-radius: var(--radius-xs); }
 
   .tab-pane { display: none; }
   .tab-pane.active { display: block; }
 
+  /* Full-width flush sections separated by 1px archival hairlines */
   .section-card {
-    background: var(--bg-2); border: 1px solid var(--border);
-    border-radius: 8px; padding: 9px 10px; margin-bottom: 9px;
+    background: transparent;
+    border: none; border-bottom: 1px solid var(--rule);
+    border-radius: 0; padding: 11px 12px; margin-bottom: 0;
   }
+  .section-card:last-child { border-bottom: none; }
   .section-title {
-    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.7px; color: var(--accent-2);
-    margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-display); font-size: 12.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink);
+    margin-bottom: 9px; display: flex; justify-content: space-between; align-items: baseline;
   }
-  .section-title span.sub { color: var(--text-2); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 11px; }
+  .sec-num {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    color: var(--red); margin-right: 5px; letter-spacing: 0;
+  }
+  .section-title span.sub {
+    color: var(--ink-3); font-family: var(--font-mono); font-weight: 500;
+    text-transform: none; letter-spacing: 0; font-size: 10.5px;
+  }
 
-  .ctrl-row { margin-bottom: 7px; }
+  .ctrl-row { margin-bottom: 8px; }
   .ctrl-row:last-child { margin-bottom: 0; }
   .ctrl-head {
     display: flex; justify-content: space-between; align-items: baseline;
-    font-size: 11.5px; margin-bottom: 3px;
+    font-size: 11.5px; margin-bottom: 2px;
   }
-  .ctrl-head label { color: var(--text-1); font-weight: 600; }
-  .ctrl-val { font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
-  .ctrl-val.warn { color: var(--amber); }
+  .ctrl-head label { color: var(--ink-2); font-weight: 500; }
+  .ctrl-val {
+    font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+    color: var(--ink); font-variant-numeric: tabular-nums;
+  }
+  .ctrl-val.warn { color: var(--ochre); }
   .ctrl-val.bad { color: var(--red); }
-  .ctrl-val.good { color: var(--green); }
+  .ctrl-val.good { color: var(--pine); }
 
-  input[type="range"] {
-    width: 100%; height: 5px; -webkit-appearance: none; appearance: none;
-    background: #0c1424; border-radius: 3px; outline: none; border: 1px solid #223252;
+  /* Braun Tactile Hairline Sliders */
+  .app-shell input[type="range"] {
+    width: 100%; height: 18px; -webkit-appearance: none; appearance: none;
+    background: transparent; border: none; outline: none; cursor: pointer;
   }
-  input[type="range"]::-webkit-slider-thumb {
+  .app-shell input[type="range"]::-webkit-slider-runnable-track {
+    width: 100%; height: 2px; background: var(--rule-dark); border-radius: 1px; border: none;
+  }
+  .app-shell input[type="range"]::-moz-range-track {
+    width: 100%; height: 2px; background: var(--rule-dark); border-radius: 1px; border: none;
+  }
+  .app-shell input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
-    width: 13px; height: 13px; border-radius: 50%;
-    background: var(--accent); border: 2px solid #e0f2fe; cursor: pointer;
-    box-shadow: 0 0 6px rgba(6,182,212,0.5);
+    width: 9px; height: 16px; margin-top: -7px; border-radius: var(--radius-xs);
+    background: var(--ink); border: 1px solid var(--ink); box-shadow: none; cursor: pointer;
+    transition: background-color 0.1s ease, border-color 0.1s ease;
   }
-  input[type="range"]::-moz-range-thumb {
-    width: 13px; height: 13px; border-radius: 50%;
-    background: var(--accent); border: 2px solid #e0f2fe; cursor: pointer;
+  .app-shell input[type="range"]::-moz-range-thumb {
+    width: 9px; height: 16px; border-radius: var(--radius-xs);
+    background: var(--ink); border: 1px solid var(--ink); box-shadow: none; cursor: pointer;
+  }
+  .app-shell input[type="range"]:hover::-webkit-slider-thumb,
+  .app-shell input[type="range"]:active::-webkit-slider-thumb {
+    background: var(--red); border-color: var(--red);
+  }
+  .app-shell input[type="range"]:hover::-moz-range-thumb,
+  .app-shell input[type="range"]:active::-moz-range-thumb {
+    background: var(--red); border-color: var(--red);
   }
 
-  .ctrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .ctrl-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ctrl-select {
-    width: 100%; background: #0c1424; color: var(--text-0);
-    border: 1px solid var(--border); border-radius: 5px;
-    padding: 5px 7px; font-size: 11.5px; font-weight: 600; outline: none;
+    width: 100%; background-color: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
+    padding: 5px 26px 5px 8px; font-family: var(--font-ui); font-size: 11.5px;
+    font-weight: 500; line-height: 1.3; outline: none;
   }
-  .ctrl-select:focus { border-color: var(--accent); }
+  .ctrl-select:hover { border-color: var(--ink); }
+  .ctrl-select:focus { border-color: var(--cobalt); }
 
-  .seg-group { display: flex; gap: 3px; background: #0b1221; padding: 3px; border-radius: 6px; border: 1px solid var(--border); }
-  .seg-btn {
-    flex: 1; background: transparent; color: var(--text-2); border: none;
-    border-radius: 4px; padding: 4px 4px; font-size: 10.5px; font-weight: 700;
-    cursor: pointer; transition: all 0.12s;
+  .seg-group {
+    display: flex; gap: 2px; background: var(--surface-2);
+    padding: 2px; border-radius: var(--radius-xs); border: 1px solid var(--rule-dark);
   }
-  .seg-btn:hover { color: #fff; }
-  .seg-btn.active { background: var(--accent); color: #05131a; }
+  .seg-btn {
+    flex: 1; background: transparent; color: var(--ink-2); border: none;
+    border-radius: var(--radius-xs); padding: 4px 4px; font-size: 10.5px; font-weight: 600;
+    cursor: pointer; transition: background-color 0.12s ease, color 0.12s ease;
+    white-space: nowrap;
+  }
+  .seg-btn:hover { color: var(--ink); background: rgba(20, 24, 31, 0.05); }
+  .seg-btn.active { background: var(--ink); color: var(--surface); }
 
   .toggle-line {
     display: flex; align-items: center; justify-content: space-between;
-    font-size: 11.5px; color: var(--text-1); font-weight: 600; padding: 3px 0;
+    font-size: 11.5px; color: var(--ink-2); font-weight: 500; padding: 4px 0; cursor: pointer;
   }
-  .toggle-line input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+  .toggle-line:hover { color: var(--ink); }
 
-  /* Stability & Summary Mini-Widget */
+  /* Stability & Summary Ruled Ledger */
   .metrics-mini-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: 7px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--rule); border: 1px solid var(--rule-dark);
+    border-radius: var(--radius-xs); overflow: hidden; margin-bottom: 8px;
   }
   .mini-stat {
-    background: #0c1424; border: 1px solid rgba(58,82,130,0.45);
-    border-radius: 6px; padding: 5px 6px; text-align: center;
+    background: var(--paper); border: none; border-radius: 0;
+    padding: 6px 6px; text-align: center;
   }
-  .mini-stat .k { font-size: 9.5px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.4px; }
-  .mini-stat .v { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #fff; margin-top: 1px; }
+  .mini-stat .k {
+    font-family: var(--font-mono); font-size: 9px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .mini-stat .v {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 600;
+    color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums;
+  }
 
-  .sm-bar-wrap { background: #0b1221; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
-  .sm-bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 10.5px; margin-bottom: 5px; }
-  .sm-track { position: relative; height: 10px; background: linear-gradient(90deg, rgba(239,68,68,0.45) 0%, rgba(245,158,11,0.35) 38%, rgba(34,197,94,0.45) 55%, rgba(6,182,212,0.4) 100%); border-radius: 5px; }
-  .sm-marker { position: absolute; top: -3px; width: 4px; height: 16px; border-radius: 2px; transform: translateX(-50%); }
-  .sm-marker.np { background: var(--purple); }
-  .sm-marker.cg { background: var(--gold); box-shadow: 0 0 6px var(--gold); width: 6px; }
-  .sm-legend { display: flex; justify-content: space-between; font-size: 9.5px; color: var(--text-2); margin-top: 4px; }
+  .sm-bar-wrap {
+    background: var(--paper); border: 1px solid var(--rule);
+    border-radius: var(--radius-xs); padding: 7px 8px;
+  }
+  .sm-bar-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 8px; flex-wrap: wrap; font-size: 10.5px; margin-bottom: 6px;
+  }
+  .sm-track {
+    position: relative; height: 8px;
+    background: linear-gradient(90deg, rgba(212,42,30,0.28) 0%, rgba(168,98,10,0.24) 38%, rgba(27,107,68,0.28) 55%, rgba(28,75,130,0.26) 100%);
+    border: 1px solid var(--rule-dark); border-radius: 1px;
+  }
+  .sm-marker {
+    position: absolute; top: -4px; width: 3px; height: 14px;
+    border-radius: 1px; transform: translateX(-50%);
+  }
+  .sm-marker.np { background: var(--cobalt); }
+  .sm-marker.cg { background: var(--red); width: 5px; border: 1px solid var(--surface); }
+  .sm-legend {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); margin-top: 5px;
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
 
-  /* Airfoil Preview SVG */
+  /* Airfoil Drafting Plate SVG */
   .airfoil-box {
-    display: flex; align-items: center; gap: 8px;
-    background: #0b1221; border: 1px solid var(--border); border-radius: 6px;
-    padding: 5px 8px; margin-top: 6px;
+    display: flex; align-items: center; gap: 9px;
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-xs);
+    padding: 6px 8px; margin-top: 6px;
   }
   .airfoil-box svg { width: 108px; height: 34px; flex-shrink: 0; }
-  .airfoil-meta { font-size: 10.5px; color: var(--text-2); line-height: 1.35; }
-  .airfoil-meta b { color: var(--text-0); }
+  .airfoil-meta {
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-2); line-height: 1.4;
+  }
+  .airfoil-meta b { color: var(--ink); font-family: var(--font-ui); font-size: 11px; }
 
   /* Pre-launch Speed Margin Gauge */
   .speed-gauge {
-    background: #0b1221; border: 1px solid var(--border); border-radius: 7px; padding: 8px 9px; margin-bottom: 9px;
+    background: var(--paper); border: none; border-bottom: 1px solid var(--rule);
+    border-radius: 0; padding: 10px 12px; margin-bottom: 0;
   }
-  .sg-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 11px; }
-  .sg-badge { padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 800; }
-  .sg-badge.fly { background: rgba(34,197,94,0.2); color: #4ade80; }
-  .sg-badge.marg { background: rgba(245,158,11,0.2); color: #fbbf24; }
-  .sg-badge.stall { background: rgba(239,68,68,0.22); color: #f87171; }
-  .sg-bar-bg { position: relative; height: 9px; background: #162238; border-radius: 5px; overflow: hidden; }
-  .sg-bar-fill { height: 100%; border-radius: 5px; transition: width 0.15s; }
-  .sg-stall-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: #fff; box-shadow: 0 0 4px #fff; }
-  .sg-nums { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-2); margin-top: 4px; }
+  .sg-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 11px;
+  }
+  .sg-head b {
+    font-family: var(--font-display); font-size: 12.5px; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--ink);
+  }
+  .sg-badge {
+    padding: 2px 6px; border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .sg-badge.fly { background: var(--pine-soft); color: var(--pine); border: 1px solid rgba(27,107,68,0.32); }
+  .sg-badge.marg { background: var(--ochre-soft); color: var(--ochre); border: 1px solid rgba(168,98,10,0.35); }
+  .sg-badge.stall { background: var(--red-soft); color: var(--red); border: 1px solid rgba(212,42,30,0.40); }
+  .sg-bar-bg {
+    position: relative; height: 8px; background: var(--surface-2);
+    border: 1px solid var(--rule-dark); border-radius: 1px; overflow: hidden;
+  }
+  .sg-bar-fill { height: 100%; border-radius: 0; transition: width 0.15s; }
+  .sg-stall-tick {
+    position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink);
+  }
+  .sg-nums {
+    display: flex; justify-content: space-between;
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-2); margin-top: 5px;
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Stage Column (Viewport + Bottom Telemetry) */
   .stage-col {
@@ -295,98 +435,138 @@
 
   .viewport-wrap {
     flex: 1; position: relative; min-height: 220px; overflow: hidden;
-    background: #0b1629;
+    background: #D8E6F1;
   }
   canvas#simCanvas {
     width: 100%; height: 100%; display: block;
     touch-action: none;
   }
 
-  /* Viewport Floating Overlays */
+  /* Viewport Floating Overlays — Warm Frosted Parchment Plates */
   .hud-pill {
     position: absolute; top: 10px; left: 10px;
-    background: rgba(9, 15, 28, 0.80); backdrop-filter: blur(8px);
-    border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 10px;
-    padding: 7px 11px; display: flex; align-items: center; gap: 12px;
-    pointer-events: none; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    background: rgba(250, 248, 244, 0.92);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-sm);
+    padding: 6px 11px; display: flex; align-items: center; gap: 11px;
+    pointer-events: none; box-shadow: 0 3px 12px rgba(20, 24, 31, 0.08);
   }
-  .hud-item .hl { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; }
-  .hud-item .hv { font-family: var(--font-mono); font-size: 14px; font-weight: 800; color: #f8fafc; font-variant-numeric: tabular-nums; }
-  .hud-item.primary .hv { font-size: 17px; color: #38bdf8; }
+  .hud-item { position: relative; }
+  .hud-item.primary {
+    padding-right: 11px; border-right: 1px solid var(--rule);
+  }
+  .hud-item .hl {
+    font-family: var(--font-mono); font-size: 8.5px; text-transform: uppercase;
+    letter-spacing: 0.06em; color: var(--ink-3); line-height: 1.1;
+  }
+  .hud-item .hv {
+    font-family: var(--font-mono); font-size: 13px; font-weight: 600;
+    color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.25;
+  }
+  .hud-item.primary .hv {
+    font-family: var(--font-display); font-size: 20px; font-weight: 800;
+    color: var(--ink); letter-spacing: 0.02em; line-height: 1.05;
+  }
   .phase-tag {
-    padding: 3px 8px; border-radius: 5px; font-size: 10px; font-weight: 800;
-    letter-spacing: 0.6px; text-transform: uppercase;
-    background: rgba(6,182,212,0.22); color: #38bdf8; border: 1px solid rgba(56,189,248,0.4);
+    padding: 3px 7px; border-radius: var(--radius-xs);
+    font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    background: var(--cobalt-soft); color: var(--cobalt);
+    border: 1px solid rgba(28, 75, 130, 0.30);
   }
-  .phase-tag.snap { background: rgba(239,68,68,0.32); color: #fca5a5; border-color: #ef4444; }
-  .phase-tag.splash { background: rgba(34,197,94,0.24); color: #86efac; border-color: #22c55e; }
-  .phase-tag.tipoff { background: rgba(245,158,11,0.28); color: #fde047; border-color: #f59e0b; }
+  .phase-tag.snap { background: var(--red); color: var(--surface); border-color: var(--red); }
+  .phase-tag.splash { background: var(--pine-soft); color: var(--pine); border-color: rgba(27, 107, 68, 0.38); }
+  .phase-tag.tipoff { background: var(--ochre-soft); color: var(--ochre); border-color: rgba(168, 98, 10, 0.42); }
 
   .cam-toolbar {
     position: absolute; top: 10px; right: 10px;
     display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
   }
   .cam-row {
-    background: rgba(9, 15, 28, 0.78); backdrop-filter: blur(8px);
-    border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 8px;
-    padding: 4px; display: flex; gap: 3px; flex-wrap: wrap;
+    background: rgba(250, 248, 244, 0.92);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-sm);
+    padding: 3px; display: flex; gap: 2px; flex-wrap: wrap;
+    box-shadow: 0 3px 10px rgba(20, 24, 31, 0.07);
   }
   .ov-btn {
-    background: transparent; color: #cbd5e1; border: 1px solid transparent;
-    border-radius: 5px; padding: 4px 7px; font-size: 10.5px; font-weight: 700;
-    cursor: pointer; transition: all 0.12s; white-space: nowrap;
+    background: transparent; color: var(--ink-2); border: 1px solid transparent;
+    border-radius: var(--radius-xs); padding: 4px 7px;
+    font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
+    cursor: pointer; transition: background-color 0.12s ease, color 0.12s ease; white-space: nowrap;
   }
-  .ov-btn:hover { background: rgba(255,255,255,0.08); color: #fff; }
-  .ov-btn.active { background: rgba(6,182,212,0.28); color: #67e8f9; border-color: rgba(6,182,212,0.6); }
-  .ov-btn.slomo-hot { background: rgba(245,158,11,0.35); color: #fde047; border-color: #f59e0b; }
+  .ov-btn:hover { background: var(--surface-2); color: var(--ink); }
+  .ov-btn.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .ov-btn.slomo-hot { background: var(--ochre); color: var(--surface); border-color: var(--ochre); }
 
-  /* Manual Pilot Overlay */
+  /* Manual Pilot Overlay (Desktop) */
   .manual-pad {
     position: absolute; right: 12px; bottom: 68px;
-    background: rgba(9, 15, 28, 0.85); backdrop-filter: blur(8px);
-    border: 1px solid var(--accent); border-radius: 10px;
-    padding: 8px 10px; display: none; flex-direction: column; gap: 6px; width: 170px;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--ink); border-radius: var(--radius-sm);
+    padding: 8px 10px; display: none; flex-direction: column; gap: 6px; width: 184px;
+    box-shadow: 0 6px 18px rgba(20, 24, 31, 0.14);
   }
   .manual-pad.visible { display: flex; }
-  .manual-pad-title { font-size: 10.5px; font-weight: 800; color: var(--accent-2); display: flex; justify-content: space-between; }
+  .manual-pad-title {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+    color: var(--ink); display: flex; justify-content: space-between;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
   .manual-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
   .mp-btn {
-    background: var(--bg-3); color: #fff; border: 1px solid var(--border-hi);
-    border-radius: 6px; padding: 8px 4px; font-size: 11px; font-weight: 800; cursor: pointer;
+    background: var(--ink); color: var(--surface); border: 1px solid var(--ink);
+    border-radius: var(--radius-xs); padding: 7px 4px;
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600; cursor: pointer;
     touch-action: none;
   }
-  .mp-btn:active, .mp-btn.pressed { background: var(--accent); color: #05131a; }
-  .pitch-meter-bg { height: 6px; background: #0c1424; border-radius: 3px; position: relative; }
-  .pitch-meter-bar { position: absolute; top: 0; bottom: 0; background: var(--accent); border-radius: 3px; }
+  .mp-btn:active, .mp-btn.pressed { background: var(--red); border-color: var(--red); color: var(--surface); }
+  .pitch-meter-bg {
+    height: 5px; background: var(--surface-2); border: 1px solid var(--rule-dark);
+    border-radius: 1px; position: relative;
+  }
+  .pitch-meter-bar { position: absolute; top: 0; bottom: 0; background: var(--cobalt); border-radius: 1px; }
 
   /* Bottom Transport & Timeline Bar inside Viewport */
   .transport-bar {
     position: absolute; left: 10px; right: 10px; bottom: 10px;
-    background: rgba(9, 15, 28, 0.84); backdrop-filter: blur(8px);
-    border: 1px solid rgba(148, 163, 184, 0.24); border-radius: 10px;
-    padding: 5px 10px; display: flex; align-items: center; gap: 8px;
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-sm);
+    padding: 5px 10px; display: flex; align-items: center; gap: 7px;
+    box-shadow: 0 3px 12px rgba(20, 24, 31, 0.08);
   }
   .t-btn {
-    background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
-    border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px;
-    padding: 5px 8px; font-size: 11px; font-weight: 700; cursor: pointer;
-    white-space: nowrap;
+    background: var(--paper); color: var(--ink);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
+    padding: 4px 8px; font-family: var(--font-mono); font-size: 10.5px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
   }
-  .t-btn:hover { background: #263659; color: #fff; }
-  .t-btn.active { background: var(--accent); color: #05131a; border-color: var(--accent); }
-  .t-btn.ghost-pin { border-color: rgba(168,85,247,0.55); color: #d8b4fe; }
-  .t-btn.ghost-pin:hover { background: rgba(168,85,247,0.28); }
+  .t-btn:hover { background: var(--surface-2); border-color: var(--ink); }
+  .t-btn.active { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+  .t-btn.ghost-pin {
+    background: var(--cobalt-soft); border-color: rgba(28, 75, 130, 0.40); color: var(--cobalt);
+  }
+  .t-btn.ghost-pin:hover { background: var(--cobalt); color: var(--surface); border-color: var(--cobalt); }
 
-  .scrubber-wrap { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 120px; touch-action: none; }
+  .scrubber-wrap { flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 120px; touch-action: none; }
   .scrubber-track { position: relative; display: flex; align-items: center; touch-action: none; }
-  .scrubber-track input[type="range"] { touch-action: none; }
-  .scrubber-events { position: relative; height: 22px; font-size: 9px; color: #94a3b8; }
+  .scrubber-track input[type="range"] { touch-action: none; height: 16px; }
+  .scrubber-events { position: relative; height: 20px; font-size: 8.5px; color: var(--ink-3); }
   .scrubber-pin {
-    position: absolute; top: 11px; transform: translateX(-50%);
-    font-size: 8px; font-weight: 800; line-height: 11px; padding: 0 4px; border-radius: 3px; white-space: nowrap;
+    position: absolute; top: 9px; transform: translateX(-50%);
+    font-family: var(--font-mono); font-size: 8px; font-weight: 600;
+    line-height: 11px; padding: 0 4px; border-radius: var(--radius-xs);
+    white-space: nowrap; border: 1px solid transparent;
   }
-  .time-readout { font-family: var(--font-mono); font-size: 11px; color: #cbd5e1; white-space: nowrap; min-width: 78px; text-align: right; }
+  .time-readout {
+    font-family: var(--font-mono); font-size: 10.5px; font-weight: 500;
+    color: var(--ink-2); white-space: nowrap; min-width: 78px; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Ghost Chips Floating */
   .ghost-strip {
@@ -394,50 +574,79 @@
     display: flex; gap: 5px; flex-wrap: wrap; max-width: 65%;
   }
   .ghost-chip {
-    background: rgba(9,15,28,0.82); backdrop-filter: blur(6px);
-    border: 1px solid rgba(148,163,184,0.28); border-radius: 6px;
-    padding: 3px 7px; font-size: 10.5px; font-weight: 700;
-    display: inline-flex; align-items: center; gap: 5px; color: #e2e8f0;
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
+    padding: 3px 7px; font-family: var(--font-mono); font-size: 10px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 5px; color: var(--ink);
   }
-  .ghost-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .ghost-dot { width: 8px; height: 8px; border-radius: 1px; flex-shrink: 0; }
   .ghost-chip button {
-    background: none; border: none; color: #94a3b8; cursor: pointer; font-weight: 900; font-size: 11px; padding: 0 2px;
+    background: none; border: none; color: var(--ink-3); cursor: pointer;
+    font-weight: 700; font-size: 12px; padding: 0 2px; line-height: 1;
   }
-  .ghost-chip button:hover { color: #f87171; }
+  .ghost-chip button:hover { color: var(--red); }
 
   /* Bottom Telemetry & Forensics Drawer */
   .telemetry-drawer {
     height: 208px; min-height: 208px;
-    background: var(--bg-1); border-top: 1px solid var(--border);
+    background: var(--paper); border-top: 1px solid var(--rule-dark);
     display: flex; gap: 8px; padding: 8px 10px; overflow: hidden;
     transition: height 0.2s ease, min-height 0.2s ease, padding 0.2s ease;
   }
   .telemetry-drawer.collapsed { height: 0; min-height: 0; padding: 0 10px; border-top: none; }
 
   .kpi-panel {
-    width: 222px; min-width: 222px;
-    background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+    width: 224px; min-width: 224px;
+    background: var(--surface); border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
     padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
   }
   .kpi-hero { display: flex; justify-content: space-between; align-items: baseline; }
-  .kpi-hero .dist-big { font-family: var(--font-mono); font-size: 24px; font-weight: 900; color: #38bdf8; line-height: 1; }
-  .kpi-hero .dist-sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-2); }
-  .wr-delta { font-family: var(--font-mono); font-size: 10.5px; font-weight: 800; margin-top: 2px; }
-  .wr-delta.beat { color: var(--gold); }
-  .wr-delta.short { color: var(--text-2); }
+  .kpi-hero .dist-big {
+    font-family: var(--font-display); font-size: 29px; font-weight: 800;
+    color: var(--ink); line-height: 0.95; letter-spacing: 0.01em; font-variant-numeric: tabular-nums;
+  }
+  .kpi-hero .dist-sub {
+    font-family: var(--font-mono); font-size: 11px; color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .wr-delta {
+    font-family: var(--font-mono); font-size: 10px; font-weight: 600; margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .wr-delta.beat { color: var(--pine); }
+  .wr-delta.short { color: var(--ink-3); }
 
-  .kpi-mini-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 4px; }
-  .kpi-cell { background: #0c1424; border-radius: 5px; padding: 4px 6px; }
-  .kpi-cell .kl { font-size: 9.5px; color: var(--text-2); text-transform: uppercase; }
-  .kpi-cell .kv { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: #fff; }
+  .kpi-mini-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin-top: 5px;
+    background: var(--rule); border: 1px solid var(--rule); border-radius: var(--radius-xs); overflow: hidden;
+  }
+  .kpi-cell { background: var(--paper); padding: 4px 6px; }
+  .kpi-cell .kl {
+    font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-3);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .kpi-cell .kv {
+    font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+    color: var(--ink); font-variant-numeric: tabular-nums;
+  }
 
   .bar-metric { margin-top: 4px; }
-  .bar-metric .bm-top { display: flex; justify-content: space-between; font-size: 10px; color: var(--text-2); margin-bottom: 2px; }
-  .bar-metric .bm-top b { color: #fff; font-family: var(--font-mono); }
-  .bm-track { height: 6px; background: #0b1221; border-radius: 3px; overflow: hidden; }
-  .bm-fill { height: 100%; border-radius: 3px; transition: width 0.12s; }
+  .bar-metric .bm-top {
+    display: flex; justify-content: space-between; font-size: 9.5px;
+    color: var(--ink-2); margin-bottom: 2px;
+  }
+  .bar-metric .bm-top b {
+    color: var(--ink); font-family: var(--font-mono); font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .bm-track {
+    height: 5px; background: var(--surface-2); border: 1px solid var(--rule);
+    border-radius: 1px; overflow: hidden;
+  }
+  .bm-fill { height: 100%; border-radius: 0; transition: width 0.12s; }
 
-  /* 4 Mini Charts Grid */
+  /* 4 Mini NACA Strip-Chart Panels */
   .charts-panel {
     flex: 1; min-width: 280px;
     display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px;
@@ -446,73 +655,118 @@
     .charts-panel { grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1fr; }
   }
   .chart-card {
-    background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface); border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
     display: flex; flex-direction: column; overflow: hidden; position: relative; cursor: crosshair;
   }
   .chart-head {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 3px 7px; font-size: 10px; font-weight: 700; color: var(--text-2);
-    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 3px 7px; background: var(--paper);
+    font-family: var(--font-mono); font-size: 9px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2);
+    border-bottom: 1px solid var(--rule);
   }
-  .chart-head b { font-family: var(--font-mono); color: #fff; font-size: 10.5px; }
+  .chart-head b {
+    font-family: var(--font-mono); color: var(--ink); font-size: 10px;
+    font-weight: 600; font-variant-numeric: tabular-nums;
+  }
   .chart-canvas { flex: 1; width: 100%; height: 100%; display: block; }
 
   /* Forensics Card */
   .forensics-panel {
-    width: 288px; min-width: 268px;
-    background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px;
+    width: 292px; min-width: 270px;
+    background: var(--surface); border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
     padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between;
     overflow: hidden;
   }
   .forensics-badge {
     display: inline-flex; align-items: center; gap: 5px;
-    padding: 3px 8px; border-radius: 5px; font-size: 10.5px; font-weight: 800;
-    letter-spacing: 0.4px; margin-bottom: 5px;
+    padding: 2px 7px; border-radius: var(--radius-xs);
+    font-family: var(--font-display); font-size: 12px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 5px;
   }
-  .forensics-badge.clean { background: rgba(34,197,94,0.18); color: #4ade80; border: 1px solid rgba(34,197,94,0.45); }
-  .forensics-badge.danger { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.5); }
-  .forensics-badge.warn { background: rgba(245,158,11,0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); }
-  .forensics-text { font-size: 11.2px; color: var(--text-1); line-height: 1.38; overflow-y: auto; flex: 1; }
+  .forensics-badge.clean {
+    background: var(--pine-soft); color: var(--pine); border: 1px solid rgba(27, 107, 68, 0.35);
+  }
+  .forensics-badge.danger {
+    background: var(--red-soft); color: var(--red); border: 1px solid rgba(212, 42, 30, 0.45);
+  }
+  .forensics-badge.warn {
+    background: var(--ochre-soft); color: var(--ochre); border: 1px solid rgba(168, 98, 10, 0.42);
+  }
+  .forensics-text {
+    font-size: 11.2px; color: var(--ink-2); line-height: 1.42; overflow-y: auto; flex: 1;
+  }
+  .forensics-text b { color: var(--ink); }
   .forensics-fixes { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .fix-btn {
-    background: rgba(6,182,212,0.16); color: #67e8f9;
-    border: 1px solid rgba(6,182,212,0.45); border-radius: 5px;
-    padding: 4px 7px; font-size: 10.5px; font-weight: 700; cursor: pointer;
-    transition: all 0.12s;
+    background: var(--paper); color: var(--cobalt);
+    border: 1px solid rgba(28, 75, 130, 0.42); border-radius: var(--radius-xs);
+    padding: 4px 7px; font-family: var(--font-ui); font-size: 10.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
   }
-  .fix-btn:hover { background: var(--accent); color: #05131a; }
+  .fix-btn:hover { background: var(--cobalt); color: var(--surface); border-color: var(--cobalt); }
 
   /* 2D Sweep Lab Styles */
   .sweep-canvas-wrap {
-    position: relative; background: #0a1120; border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px; margin-top: 8px;
+    position: relative; background: var(--surface); border: none;
+    border-radius: 0; padding: 10px 12px; margin-top: 0;
   }
-  canvas#sweepCanvas { width: 100%; height: auto; aspect-ratio: 310 / 268; display: block; cursor: pointer; border-radius: 4px; touch-action: none; }
+  canvas#sweepCanvas {
+    width: 100%; height: auto; aspect-ratio: 310 / 268; display: block;
+    cursor: pointer; border: 1px solid var(--rule-dark); border-radius: var(--radius-xs);
+    touch-action: none; background: var(--surface);
+  }
   .sweep-tooltip {
-    margin-top: 7px; background: #0b1221; border: 1px solid var(--border);
-    border-radius: 6px; padding: 7px 8px; font-size: 11px; color: var(--text-1); line-height: 1.4;
-    min-height: 54px;
+    margin-top: 8px; background: var(--paper); border: 1px solid var(--rule);
+    border-radius: var(--radius-xs); padding: 7px 9px;
+    font-size: 11px; color: var(--ink-2); line-height: 1.45; min-height: 54px;
   }
+  .sweep-tooltip b { color: var(--ink); }
   .sweep-launch-btn {
-    margin-top: 6px; width: 100%; justify-content: center; padding: 6px 10px; font-size: 11px;
+    margin-top: 7px; width: 100%; justify-content: center; padding: 6px 10px; font-size: 12px;
   }
   .sweep-legend-bar {
-    height: 10px; border-radius: 4px; margin-top: 6px;
+    height: 8px; border-radius: 1px; margin-top: 8px;
+    border: 1px solid var(--rule-dark);
     background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725);
   }
-  .sweep-legend-labels { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10px; color: var(--text-2); margin-top: 2px; }
-  .sweep-progress { height: 5px; background: #0b1221; border-radius: 3px; overflow: hidden; margin-top: 6px; }
-  .sweep-progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.08s; }
-
-  .preset-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-  .p-card {
-    background: #0b1221; border: 1px solid var(--border); border-radius: 6px;
-    padding: 6px 7px; cursor: pointer; text-align: left; transition: all 0.13s;
+  .sweep-legend-labels {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-2); margin-top: 4px;
   }
-  .p-card:hover { border-color: var(--accent); background: #101b30; }
-  .p-card.active { border-color: var(--accent); background: rgba(6,182,212,0.16); box-shadow: inset 0 0 0 1px rgba(6,182,212,0.35); }
-  .p-card .pn { font-size: 11px; font-weight: 800; color: #f8fafc; line-height: 1.2; }
-  .p-card .pt { font-size: 9.5px; color: var(--text-2); margin-top: 2px; }
+  .sw-key-item { display: inline-flex; align-items: center; gap: 4px; }
+  .sw-swatch { display: inline-block; width: 9px; height: 9px; border-radius: 1px; }
+  .sw-snap {
+    background: repeating-linear-gradient(-45deg, var(--red), var(--red) 1.5px, transparent 1.5px, transparent 3.5px);
+    border: 1px solid var(--red);
+  }
+  .sw-stall {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--ochre);
+  }
+  .sweep-progress {
+    height: 4px; background: var(--surface-2); border: 1px solid var(--rule);
+    border-radius: 1px; overflow: hidden; margin-top: 7px;
+  }
+  .sweep-progress-fill { height: 100%; width: 0%; background: var(--cobalt); transition: width 0.08s; }
+
+  .preset-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .p-card {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius-xs);
+    padding: 6px 7px; cursor: pointer; text-align: left;
+    transition: border-color 0.12s ease, background-color 0.12s ease;
+    border-left: 2px solid transparent;
+  }
+  .p-card:hover { border-color: var(--ink-2); background: var(--surface-2); }
+  .p-card.active {
+    background: var(--ink); border-color: var(--ink); border-left: 3px solid var(--red);
+  }
+  .p-card .pn { font-size: 11px; font-weight: 600; color: var(--ink); line-height: 1.25; }
+  .p-card .pt {
+    font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); margin-top: 2px;
+  }
+  .p-card.active .pn { color: var(--surface); }
+  .p-card.active .pt { color: rgba(250, 248, 244, 0.72); }
 
   /* Desktop transparent wrappers & hidden mobile-only chrome */
   .top-scroll-strip { display: contents; }
@@ -523,7 +777,7 @@
   .sidebar-backdrop { display: none; }
   .mobile-telemetry-bar { display: none; }
 
-  /* On-Screen Touch Flight Thumb Controls (Manual Mode & Mobile/Touch) */
+  /* On-Screen Touch Flight Thumb Controls — Matte Charcoal & Parchment Switches (Zero Neon Glow) */
   .touch-flight-controls {
     position: absolute; left: 0; right: 0; bottom: 68px; z-index: 16;
     display: none; justify-content: space-between; align-items: flex-end;
@@ -534,65 +788,83 @@
   .touch-pitch-btn {
     pointer-events: auto; touch-action: none;
     user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-    min-width: 82px; height: 66px; border-radius: 16px;
-    background: rgba(9, 15, 28, 0.80); backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(56, 189, 248, 0.60);
-    color: #f8fafc; cursor: pointer;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    transition: transform 0.08s ease, background 0.1s ease, border-color 0.1s ease, opacity 0.15s ease;
+    min-width: 82px; height: 64px; border-radius: var(--radius-sm);
+    background: rgba(20, 24, 31, 0.88);
+    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    border: 1px solid rgba(250, 248, 244, 0.22);
+    border-top: 3px solid var(--cobalt);
+    color: var(--hud-ink); cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 12px rgba(20, 24, 31, 0.22);
+    transition: transform 0.08s ease, background-color 0.1s ease, border-color 0.1s ease, opacity 0.15s ease;
   }
-  .touch-pitch-btn.pitch-down { border-color: rgba(245, 158, 11, 0.62); }
-  .touch-pitch-btn .tp-arrow { font-size: 20px; line-height: 1; font-weight: 900; }
-  .touch-pitch-btn.pitch-up .tp-arrow { color: #38bdf8; }
-  .touch-pitch-btn.pitch-down .tp-arrow { color: #fbbf24; }
-  .touch-pitch-btn .tp-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.6px; color: #e2e8f0; }
+  .touch-pitch-btn.pitch-down { border-top-color: #D98A2B; }
+  .touch-pitch-btn .tp-arrow { display: grid; place-items: center; color: var(--hud-ink); }
+  .touch-pitch-btn .tp-arrow svg { width: 18px; height: 18px; }
+  .touch-pitch-btn .tp-label {
+    font-family: var(--font-display); font-size: 11px; font-weight: 700;
+    letter-spacing: 0.09em; color: var(--hud-ink);
+  }
   .touch-pitch-btn.pressed, .touch-pitch-btn:active {
-    transform: scale(0.94);
-    background: rgba(6, 182, 212, 0.92); border-color: #e0f2fe;
-    box-shadow: 0 0 20px rgba(6, 182, 212, 0.65);
+    transform: translateY(1px) scale(0.96);
+    background: var(--cobalt); border-color: var(--surface); border-top-color: var(--surface);
   }
-  .touch-pitch-btn.pressed .tp-arrow, .touch-pitch-btn.pressed .tp-label,
-  .touch-pitch-btn:active .tp-arrow, .touch-pitch-btn:active .tp-label { color: #05131a; }
   .touch-pitch-btn.pitch-down.pressed, .touch-pitch-btn.pitch-down:active {
-    background: rgba(245, 158, 11, 0.92); border-color: #fef3c7;
-    box-shadow: 0 0 20px rgba(245, 158, 11, 0.60);
+    background: var(--red); border-color: var(--surface); border-top-color: var(--surface);
   }
-  .touch-flight-controls.standby .touch-pitch-btn { opacity: 0.72; }
+  .touch-flight-controls.standby .touch-pitch-btn { opacity: 0.78; }
   .touch-flight-controls.standby .touch-pitch-status { display: none; }
 
   .touch-pitch-status {
-    background: rgba(9, 15, 28, 0.82); backdrop-filter: blur(8px);
-    border: 1px solid rgba(56, 189, 248, 0.5); border-radius: 9px;
+    background: rgba(250, 248, 244, 0.94);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--rule-dark); border-radius: var(--radius-sm);
     padding: 5px 10px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    min-width: 124px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    min-width: 126px; box-shadow: 0 3px 10px rgba(20, 24, 31, 0.10);
   }
   .tps-top {
     width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    font-size: 9.5px; font-weight: 800; color: var(--accent-2); font-family: var(--font-mono);
+    font-size: 9.5px; font-weight: 600; color: var(--ink); font-family: var(--font-mono);
   }
-  .tp-meter { width: 100%; height: 5px; background: #0c1424; border-radius: 3px; position: relative; }
-  .tps-kbd { font-size: 9px; color: var(--text-2); display: none; }
+  .tp-meter {
+    width: 100%; height: 5px; background: var(--surface-2);
+    border: 1px solid var(--rule-dark); border-radius: 1px; position: relative;
+  }
+  .tps-kbd { font-family: var(--font-mono); font-size: 8.5px; color: var(--ink-3); display: none; }
   @media (hover: hover) and (pointer: fine) {
     .tps-kbd { display: block; }
   }
 
   /* Mobile Compact Telemetry Bar styles */
   .mtb-left { display: flex; align-items: baseline; gap: 8px; min-width: 0; overflow: hidden; }
-  .mtb-dist { font-family: var(--font-mono); font-size: 16px; font-weight: 900; color: #38bdf8; white-space: nowrap; }
-  .mtb-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mtb-dist {
+    font-family: var(--font-display); font-size: 19px; font-weight: 800;
+    color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums;
+  }
+  .mtb-sub {
+    font-family: var(--font-mono); font-size: 10px; color: var(--ink-2);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .mtb-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .mtb-badge { margin-bottom: 0 !important; padding: 2px 6px !important; font-size: 9.5px !important; max-width: 124px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mtb-badge {
+    margin-bottom: 0 !important; padding: 2px 6px !important; font-size: 10px !important;
+    max-width: 124px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
   .mtb-expand {
-    background: var(--bg-2); color: var(--accent-2); border: 1px solid var(--border-hi);
-    border-radius: 5px; padding: 3px 7px; font-size: 10px; font-weight: 800; white-space: nowrap;
+    background: var(--paper); color: var(--ink); border: 1px solid var(--rule-dark);
+    border-radius: var(--radius-xs); padding: 3px 7px;
+    font-family: var(--font-mono); font-size: 9.5px; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 4px;
   }
 
   /* Coarse pointer larger slider thumbs everywhere */
   @media (pointer: coarse) {
-    input[type="range"] { height: 7px; }
-    input[type="range"]::-webkit-slider-thumb { width: 20px; height: 20px; }
-    input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; }
+    .app-shell input[type="range"] { height: 24px; }
+    .app-shell input[type="range"]::-webkit-slider-runnable-track { height: 3px; }
+    .app-shell input[type="range"]::-moz-range-track { height: 3px; }
+    .app-shell input[type="range"]::-webkit-slider-thumb { width: 15px; height: 22px; margin-top: -10px; }
+    .app-shell input[type="range"]::-moz-range-thumb { width: 15px; height: 22px; }
   }
 
   /* =====================================================================
@@ -600,10 +872,10 @@
      ===================================================================== */
   @media (max-width: 768px), (max-height: 520px) and (max-width: 960px) {
     .desktop-only-txt { display: none; }
-    .mobile-only-txt { display: inline; }
+    .mobile-only-txt { display: inline-flex; align-items: center; gap: 4px; }
     .top-sep, .top-spacer, #toggleDrawerBtn { display: none !important; }
     .brand-full-title { display: none; }
-    .brand-short-title { display: inline; }
+    .brand-short-title { display: inline; font-size: 15px; }
     .brand small { display: none; }
 
     /* Compact Mobile Top Header */
@@ -611,11 +883,12 @@
       flex-wrap: wrap; row-gap: 5px; column-gap: 5px; min-height: auto;
       padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left));
     }
-    .brand { order: 1; margin-right: auto; font-size: 12px; gap: 5px; }
-    .brand-badge { width: 22px; height: 22px; font-size: 12px; }
+    .brand { order: 1; margin-right: auto; gap: 6px; }
+    .brand-badge { width: 23px; height: 23px; }
+    .brand-badge svg { width: 15px; height: 15px; }
     #toggleSidebarBtn { order: 2; padding: 5px 8px; font-size: 11px; }
-    .game3d-link { order: 3; padding: 5px 8px; font-size: 11px; }
-    #topLaunchBtn { order: 4; padding: 5px 10px; font-size: 11px; }
+    .game3d-link { order: 3; padding: 5px 8px; font-size: 11.5px; }
+    #topLaunchBtn { order: 4; padding: 5px 10px; font-size: 12px; }
 
     .top-scroll-strip {
       order: 10; flex: 1 0 100%;
@@ -627,9 +900,9 @@
     .top-scroll-strip > * { flex-shrink: 0; }
     .top-group { display: contents; }
     select.compact-select {
-      max-width: 174px; min-width: 124px; padding: 5px 6px; font-size: 11.5px;
+      max-width: 174px; min-width: 124px; padding: 5px 24px 5px 7px; font-size: 11.5px;
     }
-    .compliance-pill { padding: 4px 7px; font-size: 10px; }
+    .compliance-pill { padding: 4px 7px; font-size: 9.5px; }
 
     /* Compliance Popover fits cleanly on 360px */
     .popover {
@@ -646,41 +919,47 @@
       padding-top: env(safe-area-inset-top);
       padding-left: env(safe-area-inset-left);
       padding-bottom: env(safe-area-inset-bottom);
-      border-right: 1px solid var(--border-hi);
-      box-shadow: 14px 0 38px rgba(0, 0, 0, 0.72);
+      border-right: 1px solid var(--ink);
+      box-shadow: 12px 0 32px rgba(20, 24, 31, 0.24);
       transform: translateX(0);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .sidebar.collapsed {
       width: min(90vw, 370px); min-width: 0;
-      border-right: 1px solid var(--border-hi);
+      border-right: 1px solid var(--ink);
       transform: translateX(-106%);
       pointer-events: none; box-shadow: none;
     }
     .sidebar-mobile-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; background: var(--bg-0); border-bottom: 1px solid var(--border);
+      padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--rule-dark);
       flex-shrink: 0;
     }
-    .smh-title { font-size: 12px; font-weight: 800; color: var(--text-0); letter-spacing: 0.3px; }
+    .smh-title {
+      font-family: var(--font-display); font-size: 14px; font-weight: 700;
+      color: var(--ink); letter-spacing: 0.06em; text-transform: uppercase;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
     .smh-actions { display: flex; align-items: center; gap: 6px; }
-    .smh-launch { padding: 5px 10px; font-size: 11px; }
-    .smh-close { padding: 5px 9px; font-size: 12px; }
+    .smh-launch { padding: 5px 10px; font-size: 12px; }
+    .smh-close { padding: 5px 8px; }
 
     .sidebar-backdrop {
       display: block; position: fixed; inset: 0; z-index: 55;
-      background: rgba(4, 8, 18, 0.64); backdrop-filter: blur(2px);
+      background: rgba(20, 24, 31, 0.42); backdrop-filter: blur(2px);
       opacity: 1; transition: opacity 0.2s ease; pointer-events: auto;
     }
     .sidebar-backdrop.hidden { opacity: 0; pointer-events: none; }
 
-    .stab { padding: 9px 4px; font-size: 11.5px; }
+    .stab { padding: 10px 4px 9px; font-size: 12.5px; }
     .seg-btn { padding: 6px 4px; font-size: 11px; }
-    .ctrl-select { padding: 7px 8px; font-size: 12px; }
+    .ctrl-select { padding: 7px 26px 7px 8px; font-size: 12px; }
     .p-card { padding: 8px 8px; }
-    input[type="range"] { height: 7px; }
-    input[type="range"]::-webkit-slider-thumb { width: 19px; height: 19px; }
-    input[type="range"]::-moz-range-thumb { width: 19px; height: 19px; }
+    .app-shell input[type="range"] { height: 24px; }
+    .app-shell input[type="range"]::-webkit-slider-runnable-track { height: 3px; }
+    .app-shell input[type="range"]::-moz-range-track { height: 3px; }
+    .app-shell input[type="range"]::-webkit-slider-thumb { width: 15px; height: 21px; margin-top: -9px; }
+    .app-shell input[type="range"]::-moz-range-thumb { width: 15px; height: 21px; }
 
     /* Viewport & Floating Overlays */
     .viewport-wrap { min-height: 150px; }
@@ -688,17 +967,18 @@
       top: 6px;
       left: max(6px, env(safe-area-inset-left));
       right: max(6px, env(safe-area-inset-right));
-      padding: 4px 8px; gap: 8px; border-radius: 8px;
+      padding: 4px 8px; gap: 8px; border-radius: var(--radius-xs);
       justify-content: space-between;
       overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
       pointer-events: auto;
     }
     .hud-pill::-webkit-scrollbar { display: none; }
     .hud-item { flex-shrink: 0; }
-    .hud-item .hl { font-size: 8.5px; }
+    .hud-item.primary { padding-right: 8px; }
+    .hud-item .hl { font-size: 8px; }
     .hud-item .hv { font-size: 11.5px; }
-    .hud-item.primary .hv { font-size: 13.5px; }
-    .phase-tag { padding: 2px 6px; font-size: 9px; flex-shrink: 0; }
+    .hud-item.primary .hv { font-size: 16px; }
+    .phase-tag { padding: 2px 6px; font-size: 8.5px; flex-shrink: 0; }
 
     /* Horizontally Scrollable Canvas Overlay Toggle Bar */
     .cam-toolbar {
@@ -710,7 +990,7 @@
       padding-bottom: 2px;
     }
     .cam-toolbar::-webkit-scrollbar { display: none; }
-    .cam-row { flex-wrap: nowrap; flex-shrink: 0; padding: 3px; gap: 2px; border-radius: 7px; }
+    .cam-row { flex-wrap: nowrap; flex-shrink: 0; padding: 2px; gap: 2px; border-radius: var(--radius-xs); }
     .ov-btn { padding: 4px 7px; font-size: 10px; }
 
     .ghost-strip {
@@ -726,7 +1006,8 @@
     .transport-bar {
       left: max(6px, env(safe-area-inset-left));
       right: max(6px, env(safe-area-inset-right));
-      bottom: 6px; padding: 4px 7px; row-gap: 4px; column-gap: 4px; flex-wrap: wrap; border-radius: 9px;
+      bottom: 6px; padding: 4px 7px; row-gap: 4px; column-gap: 4px;
+      flex-wrap: wrap; border-radius: var(--radius-xs);
     }
     .scrubber-wrap { order: 1; flex: 1 1 calc(100% - 82px); min-width: 0; }
     .scrubber-events { height: 15px; }
@@ -743,21 +1024,21 @@
       bottom: 78px;
       padding: 0 max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
     }
-    .touch-pitch-btn { min-width: 72px; height: 56px; border-radius: 14px; }
-    .touch-pitch-btn .tp-arrow { font-size: 18px; }
+    .touch-pitch-btn { min-width: 74px; height: 56px; border-radius: var(--radius-sm); }
+    .touch-pitch-btn .tp-arrow svg { width: 16px; height: 16px; }
     .touch-pitch-status { min-width: 104px; padding: 4px 8px; }
 
     /* Compact 1-Row Mobile Telemetry Scoreboard + Expandable Drawer */
     .mobile-telemetry-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: linear-gradient(180deg, #111b30 0%, #0b1323 100%);
-      border-top: 1px solid var(--border);
+      background: var(--surface);
+      border-top: 1px solid var(--rule-dark);
       padding: 6px max(10px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
       cursor: pointer; flex-shrink: 0; z-index: 25;
       touch-action: manipulation;
     }
     .mobile-telemetry-bar.drawer-open {
-      padding-bottom: 6px; border-bottom: 1px solid rgba(58, 82, 130, 0.45);
+      padding-bottom: 6px; border-bottom: 1px solid var(--rule);
     }
 
     .telemetry-drawer {
@@ -790,13 +1071,13 @@
   @media (max-width: 390px) {
     .brand-short-title { display: none; }
     #toggleSidebarBtn, .game3d-link { padding: 5px 7px; font-size: 10.5px; }
-    #topLaunchBtn { padding: 5px 9px; font-size: 10.5px; }
+    #topLaunchBtn { padding: 5px 9px; font-size: 11px; }
     .mtb-sub { display: none; }
     .hud-pill { gap: 4px; padding: 4px 6px; }
-    .hud-item .hl { font-size: 7.5px; letter-spacing: 0.2px; }
+    .hud-item .hl { font-size: 7.5px; letter-spacing: 0.02em; }
     .hud-item .hv { font-size: 11px; }
-    .hud-item.primary .hv { font-size: 12.5px; }
-    .phase-tag { padding: 2px 5px; font-size: 8.5px; }
+    .hud-item.primary .hv { font-size: 14.5px; }
+    .phase-tag { padding: 2px 5px; font-size: 8px; }
   }
 
   /* Landscape Mobile Phone Layout (e.g. 667x375, 844x390, 915x412) */
@@ -832,9 +1113,9 @@
     #pinGhostBtn { order: 6; margin-left: 0; }
 
     .touch-flight-controls { bottom: 52px; }
-    .touch-pitch-btn { min-width: 68px; height: 50px; border-radius: 12px; }
-    .touch-pitch-btn .tp-arrow { font-size: 16px; }
-    .touch-pitch-btn .tp-label { font-size: 8.5px; }
+    .touch-pitch-btn { min-width: 68px; height: 50px; border-radius: var(--radius-xs); }
+    .touch-pitch-btn .tp-arrow svg { width: 15px; height: 15px; }
+    .touch-pitch-btn .tp-label { font-size: 9.5px; }
 
     .mobile-telemetry-bar {
       padding: 4px max(10px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
@@ -848,8 +1129,17 @@
   <!-- TOP BAR -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-badge">✈</div>
-      <div><span class="brand-full-title">Red Bull Flugtag Sim</span><span class="brand-short-title">Flugtag</span> <small>v1.1 Calibrated Aero Lab</small></div>
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M2.5 16L12 5.5L21.5 16L18.5 17.2L12 11.4L5.5 17.2Z" fill="#FAF8F4"/>
+          <rect x="10.9" y="5.5" width="2.2" height="13" fill="#D42A1E"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-full-title">Flugtag Aero Lab</span>
+        <span class="brand-short-title">Flugtag</span>
+        <small>Rev 1.1 · 240 Hz 3-DOF</small>
+      </div>
     </div>
 
     <div class="top-sep"></div>
@@ -868,7 +1158,8 @@
       <div class="top-sep"></div>
 
       <button id="compliancePill" class="compliance-pill legal" title="Click to inspect Red Bull 28ft / 400lb Rules">
-        <span id="complianceDot">●</span> <span id="complianceText">OFFICIAL LEGAL</span>
+        <span id="complianceDot" class="status-dot" aria-hidden="true"></span>
+        <span id="complianceText">LEGAL · 28FT/400LB</span>
       </button>
 
       <button id="sandboxBtn" class="pill-btn" title="Toggle Sandbox (No Rules) Mode">Sandbox: OFF</button>
@@ -878,11 +1169,28 @@
     <div class="top-spacer"></div>
 
     <button id="toggleSidebarBtn" class="pill-btn active" title="Toggle Design Workbench" aria-controls="sidebar" aria-expanded="true">
-      <span class="desktop-only-txt">Sidebar</span><span class="mobile-only-txt">⚙ Controls</span>
+      <span class="desktop-only-txt">Workbench</span>
+      <span class="mobile-only-txt">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+          <path d="M2 4h12M2 8h12M2 12h12"/>
+          <rect x="4" y="2.5" width="3" height="3" fill="currentColor" stroke="none"/>
+          <rect x="9.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none"/>
+          <rect x="5.5" y="10.5" width="3" height="3" fill="currentColor" stroke="none"/>
+        </svg>
+        Controls
+      </span>
     </button>
     <button id="toggleDrawerBtn" class="pill-btn active" title="Toggle Telemetry Drawer">Telemetry</button>
-    <a href="flugtag_3d_game.html" class="pill-btn game3d-link" title="Switch to Interactive 3D Game Mode">3D Game ↗</a>
-    <button id="topLaunchBtn" class="launch-cta" title="Launch Flight (Shortcut: R)">▶ LAUNCH</button>
+    <a href="flugtag_3d_game.html" class="pill-btn game3d-link" title="Switch to Interactive 3D Flight Mode">
+      <span>3D Flight</span>
+      <svg class="ico-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true">
+        <path d="M3.5 10.5L10.5 3.5M5 3.5h5.5V9"/>
+      </svg>
+    </a>
+    <button id="topLaunchBtn" class="launch-cta" title="Launch Flight (Shortcut: R)">
+      <svg class="ico-sm" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5L10.5 6L2.5 10.5Z"/></svg>
+      <span>LAUNCH</span>
+    </button>
   </header>
 
   <!-- COMPLIANCE POPOVER -->
@@ -890,9 +1198,11 @@
     <h4>Red Bull US Modern Ruleset Check</h4>
     <div id="complianceList"></div>
     <div class="popover-actions">
-      <button id="clampLegalBtn" class="fix-btn" style="flex:1">Clamp to Legal</button>
+      <button id="clampLegalBtn" class="fix-btn" style="flex:1;justify-content:center">Clamp to Legal</button>
       <button id="popSandboxBtn" class="pill-btn" style="flex:1;justify-content:center">Switch Sandbox</button>
-      <button id="closePopBtn" class="pill-btn">✕</button>
+      <button id="closePopBtn" class="pill-btn" aria-label="Close">
+        <svg class="ico-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+      </button>
     </div>
   </div>
 
@@ -904,10 +1214,23 @@
     <!-- LEFT WORKBENCH SIDEBAR -->
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-mobile-head">
-        <span class="smh-title">⚙ Aero Lab Controls</span>
+        <span class="smh-title">
+          <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
+            <path d="M2 4h12M2 8h12M2 12h12"/>
+            <rect x="4" y="2.5" width="3" height="3" fill="currentColor" stroke="none"/>
+            <rect x="9.5" y="6.5" width="3" height="3" fill="currentColor" stroke="none"/>
+            <rect x="5.5" y="10.5" width="3" height="3" fill="currentColor" stroke="none"/>
+          </svg>
+          Aero Lab Controls
+        </span>
         <div class="smh-actions">
-          <button id="drawerLaunchBtn" class="launch-cta smh-launch" type="button">▶ LAUNCH</button>
-          <button id="closeSidebarBtn" class="pill-btn smh-close" type="button" aria-label="Close Controls">✕</button>
+          <button id="drawerLaunchBtn" class="launch-cta smh-launch" type="button">
+            <svg class="ico-sm" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5L10.5 6L2.5 10.5Z"/></svg>
+            <span>LAUNCH</span>
+          </button>
+          <button id="closeSidebarBtn" class="pill-btn smh-close" type="button" aria-label="Close Controls">
+            <svg class="ico-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>
+          </button>
         </div>
       </div>
       <div class="sidebar-tabs">
@@ -920,13 +1243,13 @@
         <!-- TAB 1: CRAFT DESIGN -->
         <div id="tab-craft" class="tab-pane active">
           <div class="section-card">
-            <div class="section-title">8 Curated Presets <span class="sub">v1.1 calibrated</span></div>
+            <div class="section-title"><span><span class="sec-num">01</span>Curated Presets</span> <span class="sub">v1.1 calibrated</span></div>
             <div id="presetCards" class="preset-cards"></div>
           </div>
 
           <!-- Live Derived Aero & Static Margin -->
           <div class="section-card">
-            <div class="section-title">Live Aero &amp; Stability <span class="sub" id="derivedWingArea">S = 14.1 m²</span></div>
+            <div class="section-title"><span><span class="sec-num">02</span>Live Aero &amp; Stability</span> <span class="sub" id="derivedWingArea">S = 14.1 m²</span></div>
             <div class="metrics-mini-grid">
               <div class="mini-stat"><div class="k">Airborne</div><div class="v" id="mAirMass">98 kg</div></div>
               <div class="mini-stat"><div class="k">Aspect AR</div><div class="v" id="mAR">5.17</div></div>
@@ -934,20 +1257,20 @@
             </div>
             <div class="sm-bar-wrap">
               <div class="sm-bar-head">
-                <span style="color:var(--text-2)">Static Margin</span>
+                <span style="color:var(--ink-2)">Static Margin</span>
                 <span id="smValText" class="ctrl-val good">+9.0% MAC (Stable)</span>
               </div>
               <div class="sm-track">
                 <div id="smNpMarker" class="sm-marker np" style="left:50%" title="Neutral Point (NP)"></div>
                 <div id="smCgMarker" class="sm-marker cg" style="left:60%" title="Center of Gravity (CG)"></div>
               </div>
-              <div class="sm-legend"><span>Aft (Flip!)</span><span>NP</span><span>Fwd (Stable)</span></div>
+              <div class="sm-legend"><span>Aft (Unstable)</span><span>NP</span><span>Fwd (Stable)</span></div>
             </div>
           </div>
 
           <!-- Wing Geometry -->
           <div class="section-card">
-            <div class="section-title">Wing Geometry &amp; Airfoil</div>
+            <div class="section-title"><span><span class="sec-num">03</span>Wing Geometry &amp; Airfoil</span></div>
             <div class="ctrl-row">
               <div class="ctrl-head"><label>Wingspan</label><span class="ctrl-val" id="vSpan">8.53 m</span></div>
               <input type="range" id="inSpan" min="2.5" max="8.53" step="0.01">
@@ -970,7 +1293,7 @@
                 <div id="airfoilMeta" class="airfoil-meta"></div>
               </div>
             </div>
-            <div class="ctrl-grid-2" style="margin-top:7px">
+            <div class="ctrl-grid-2" style="margin-top:8px">
               <div class="ctrl-row">
                 <div class="ctrl-head"><label>Incidence</label><span class="ctrl-val" id="vInc">+9.5°</span></div>
                 <input type="range" id="inInc" min="-2" max="15" step="0.5">
@@ -994,7 +1317,7 @@
 
           <!-- Balance & Tail -->
           <div class="section-card">
-            <div class="section-title">CG Balance &amp; Tail</div>
+            <div class="section-title"><span><span class="sec-num">04</span>CG Balance &amp; Tail</span></div>
             <div class="ctrl-row">
               <div class="ctrl-head"><label>CG Longitudinal Offset</label><span class="ctrl-val" id="vCgOffset">+0.22 m</span></div>
               <input type="range" id="inCgOffset" min="-0.80" max="1.20" step="0.02">
@@ -1018,7 +1341,7 @@
 
           <!-- Material & Structure -->
           <div class="section-card">
-            <div class="section-title">Structure &amp; Spar Strength</div>
+            <div class="section-title"><span><span class="sec-num">05</span>Structure &amp; Spar Strength</span></div>
             <div class="ctrl-row">
               <div class="ctrl-head"><label>Material Tier</label><span class="ctrl-val" id="vMatBase">3200 Nm</span></div>
               <select id="inMaterial" class="ctrl-select"></select>
@@ -1039,7 +1362,7 @@
 
           <!-- Launch Gear & Pilot -->
           <div class="section-card">
-            <div class="section-title">Launch Gear &amp; Pilot</div>
+            <div class="section-title"><span><span class="sec-num">06</span>Launch Gear &amp; Pilot</span></div>
             <div class="ctrl-grid-2">
               <div class="ctrl-row">
                 <div class="ctrl-head"><label>Launch Gear</label></div>
@@ -1082,11 +1405,11 @@
           <!-- Pre-Launch Speed Margin Gauge -->
           <div class="speed-gauge">
             <div class="sg-head">
-              <b style="color:var(--accent-2)">Pre-Launch Airspeed Margin</b>
+              <b><span class="sec-num">01</span>Pre-Launch Airspeed Margin</b>
               <span id="sgBadge" class="sg-badge fly">FLYABLE</span>
             </div>
             <div class="sg-bar-bg">
-              <div id="sgBarFill" class="sg-bar-fill" style="width:72%;background:var(--green)"></div>
+              <div id="sgBarFill" class="sg-bar-fill" style="width:72%;background:var(--pine)"></div>
               <div id="sgStallTick" class="sg-stall-tick" style="left:55%" title="V_stall"></div>
             </div>
             <div class="sg-nums">
@@ -1098,7 +1421,7 @@
 
           <!-- Push Crew -->
           <div class="section-card">
-            <div class="section-title">Push Crew Biomechanics <span class="sub">Coupled F-v</span></div>
+            <div class="section-title"><span><span class="sec-num">02</span>Push Crew Biomechanics</span> <span class="sub">Coupled F-v</span></div>
             <div class="ctrl-row">
               <div class="ctrl-head"><label>Crew Archetype</label></div>
               <div class="seg-group" id="crewArchSeg">
@@ -1140,7 +1463,7 @@
 
           <!-- Ramp & Pier -->
           <div class="section-card">
-            <div class="section-title">Launch Pier &amp; Ramp Deck</div>
+            <div class="section-title"><span><span class="sec-num">03</span>Launch Pier &amp; Ramp Deck</span></div>
             <div class="ctrl-grid-2">
               <div class="ctrl-row">
                 <div class="ctrl-head"><label>Ramp Height</label><span class="ctrl-val" id="vRampH">6.10 m</span></div>
@@ -1174,7 +1497,7 @@
 
           <!-- Wind & Weather -->
           <div class="section-card">
-            <div class="section-title">Waterfront Wind &amp; Gusts</div>
+            <div class="section-title"><span><span class="sec-num">04</span>Waterfront Wind &amp; Gusts</span></div>
             <div class="ctrl-row">
               <div class="ctrl-head"><label>Headwind (+Head / -Tail)</label><span class="ctrl-val" id="vHeadwind">+2.5 m/s</span></div>
               <input type="range" id="inHeadwind" min="-4.0" max="8.0" step="0.1">
@@ -1197,14 +1520,14 @@
 
           <!-- Pilot Flight Mode -->
           <div class="section-card">
-            <div class="section-title">Pilot Flight Controller</div>
+            <div class="section-title"><span><span class="sec-num">05</span>Pilot Flight Controller</span></div>
             <div class="ctrl-row">
               <select id="inPilotMode" class="ctrl-select">
                 <option value="water_flare">Pro Glide + Water Flare (Auto)</option>
                 <option value="optimal_glide">Optimal 1g Glide (Auto)</option>
                 <option value="hold_target_aoa">Hold Target Wing AoA (Auto)</option>
                 <option value="hands_off">Hands-Off (Static Trim Only)</option>
-                <option value="manual">Interactive Manual (↑/↓ or W/S Keys!)</option>
+                <option value="manual">Interactive Manual (W/S or Up/Down)</option>
               </select>
             </div>
             <div id="targetAoaRow" class="ctrl-row" style="display:none;margin-top:6px">
@@ -1212,7 +1535,7 @@
               <input type="range" id="inTargetAoa" min="0" max="18" step="0.5">
             </div>
             <label class="toggle-line" style="margin-top:4px">
-              <span>Invert Manual Pitch (S/↓ = Pitch Up)</span>
+              <span>Invert Manual Pitch (S / Down = Pitch Up)</span>
               <input type="checkbox" id="inInvertPitch" checked>
             </label>
           </div>
@@ -1221,7 +1544,7 @@
         <!-- TAB 3: 2D SWEEP HEATMAP LAB -->
         <div id="tab-sweep" class="tab-pane">
           <div class="section-card">
-            <div class="section-title">2D Design-Space Sweep Lab <span class="sub">10×10 = 100 runs</span></div>
+            <div class="section-title"><span><span class="sec-num">01</span>2D Design-Space Sweep</span> <span class="sub">10×10 = 100 runs</span></div>
             <div class="ctrl-row">
               <div class="ctrl-head"><label>Curated Sweep Pair</label></div>
               <select id="sweepPresetSelect" class="ctrl-select">
@@ -1229,7 +1552,7 @@
                 <option value="cg_vs_inc">CG Offset vs. Wing Incidence</option>
                 <option value="hw_vs_mat">Headwind vs. Material Tier</option>
                 <option value="pushers_vs_ramph">Pushers (1–5) vs. Ramp Height</option>
-                <option value="wb_vs_v0">Wheelbase vs. Sprint Speed (Tip-Off!)</option>
+                <option value="wb_vs_v0">Wheelbase vs. Sprint Speed (Tip-Off)</option>
               </select>
             </div>
             <div class="ctrl-grid-2" style="margin-top:6px">
@@ -1243,11 +1566,17 @@
                 </select>
               </div>
               <div class="ctrl-row" style="display:flex;align-items:flex-end">
-                <button id="runSweepBtn" class="launch-cta" style="width:100%;justify-content:center;padding:6px 8px">⚡ Run Sweep</button>
+                <button id="runSweepBtn" class="launch-cta" style="width:100%;justify-content:center;padding:5px 8px">
+                  <svg class="ico-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                    <rect x="1.5" y="1.5" width="4.5" height="4.5"/><rect x="8" y="1.5" width="4.5" height="4.5"/>
+                    <rect x="1.5" y="8" width="4.5" height="4.5"/><rect x="8" y="8" width="4.5" height="4.5"/>
+                  </svg>
+                  <span>RUN SWEEP</span>
+                </button>
               </div>
             </div>
             <div class="sweep-progress"><div id="sweepProgressFill" class="sweep-progress-fill"></div></div>
-            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-2);margin-top:4px">
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:9.5px;color:var(--ink-3);margin-top:4px">
               <span id="sweepStatusText">Ready — click Run Sweep</span>
               <span id="sweepTimingText"></span>
             </div>
@@ -1258,12 +1587,12 @@
             <div class="sweep-legend-bar"></div>
             <div class="sweep-legend-labels">
               <span id="swMinLbl">0 m</span>
-              <span style="color:#f87171">/// Spar Snap</span>
-              <span style="color:#fbbf24">● Stall Exit</span>
+              <span class="sw-key-item" style="color:var(--red)"><span class="sw-swatch sw-snap"></span>Spar Snap</span>
+              <span class="sw-key-item" style="color:var(--ochre)"><span class="sw-swatch sw-stall"></span>Stall Exit</span>
               <span id="swMaxLbl">80 m</span>
             </div>
             <div id="sweepTooltip" class="sweep-tooltip">
-              Hover any cell to inspect physics telemetry. <b>Click any cell</b> to load its exact config &amp; launch!
+              Hover any cell to inspect physics telemetry. <b>Click any cell</b> to load its exact config &amp; launch.
             </div>
           </div>
         </div>
@@ -1334,16 +1663,18 @@
           </div>
           <div class="pitch-meter-bg"><div id="manualPitchBar" class="pitch-meter-bar" style="left:50%;width:0%"></div></div>
           <div class="manual-btns">
-            <button id="btnPitchDown" class="mp-btn">W / ↑ Nose Dn</button>
-            <button id="btnPitchUp" class="mp-btn">S / ↓ Pitch Up</button>
+            <button id="btnPitchDown" class="mp-btn">W / Up · Dn</button>
+            <button id="btnPitchUp" class="mp-btn">S / Dn · Up</button>
           </div>
-          <div style="font-size:9.5px;color:var(--text-2);text-align:center">Hold keys or buttons · Space = Flare</div>
+          <div style="font-family:var(--font-mono);font-size:9px;color:var(--ink-3);text-align:center">Hold keys or buttons · Space = Flare</div>
         </div>
 
         <!-- ON-SCREEN TOUCH FLIGHT THUMB CONTROLS (MANUAL / MOBILE) -->
         <div id="touchFlightControls" class="touch-flight-controls" aria-label="Manual Pitch Controls">
           <button id="touchPitchDownBtn" class="touch-pitch-btn pitch-down" type="button" aria-label="Pitch Down">
-            <span class="tp-arrow">▼</span>
+            <span class="tp-arrow" aria-hidden="true">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 6.5L9 11.5L14 6.5"/></svg>
+            </span>
             <span class="tp-label">PITCH DN</span>
           </button>
           <div id="touchPitchStatus" class="touch-pitch-status">
@@ -1352,18 +1683,29 @@
               <span id="touchCmdVal">0%</span>
             </div>
             <div class="tp-meter"><div id="touchPitchBar" class="pitch-meter-bar" style="left:50%;width:0%"></div></div>
-            <div class="tps-kbd">W/S or ↑/↓ · Space = Flare</div>
+            <div class="tps-kbd">W/S or Up/Dn · Space = Flare</div>
           </div>
           <button id="touchPitchUpBtn" class="touch-pitch-btn pitch-up" type="button" aria-label="Pitch Up">
-            <span class="tp-arrow">▲</span>
+            <span class="tp-arrow" aria-hidden="true">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square"><path d="M4 11.5L9 6.5L14 11.5"/></svg>
+            </span>
             <span class="tp-label">PITCH UP</span>
           </button>
         </div>
 
         <!-- TRANSPORT & TIMELINE SCRUBBER -->
         <div class="transport-bar">
-          <button id="playPauseBtn" class="t-btn" title="Play / Pause (Space)">⏸ Pause</button>
-          <button id="relaunchBtn" class="t-btn" title="Relaunch Flight (R)"><span class="desktop-only-txt">↺ Relaunch</span><span class="mobile-only-txt">↺</span></button>
+          <button id="playPauseBtn" class="t-btn" title="Play / Pause (Space)" aria-label="Play or Pause">
+            <svg class="ico-sm" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9"/><rect x="7" y="1.5" width="3" height="9"/></svg>
+            <span>Pause</span>
+          </button>
+          <button id="relaunchBtn" class="t-btn" title="Relaunch Flight (R)" aria-label="Relaunch Flight">
+            <svg class="ico-sm" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true">
+              <path d="M11.5 7A4.5 4.5 0 1 1 9.8 3.5"/>
+              <path d="M10.5 1.5V4.2H7.8"/>
+            </svg>
+            <span class="desktop-only-txt">Relaunch</span>
+          </button>
           <div style="display:flex;gap:2px" id="speedBtns">
             <button class="t-btn" data-spd="0.25">0.25×</button>
             <button class="t-btn" data-spd="0.5">0.5×</button>
@@ -1377,7 +1719,7 @@
             </div>
           </div>
           <div id="timeReadout" class="time-readout">0.00 / 0.00s</div>
-          <button id="pinGhostBtn" class="t-btn ghost-pin" title="Pin current flight as a comparison ghost (up to 5)">+ Pin Ghost</button>
+          <button id="pinGhostBtn" class="t-btn ghost-pin" title="Pin current flight as a comparison ghost (up to 5)">+ PIN GHOST</button>
         </div>
       </div>
 
@@ -1389,7 +1731,10 @@
         </div>
         <div class="mtb-right">
           <span id="mobForensicsBadge" class="forensics-badge clean mtb-badge">IN FLIGHT</span>
-          <span id="mobTelemetryToggle" class="mtb-expand">▲ Charts</span>
+          <span id="mobTelemetryToggle" class="mtb-expand">
+            <svg class="ico-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2.5 8L6 4.5L9.5 8"/></svg>
+            CHARTS
+          </span>
         </div>
       </div>
 
@@ -1410,11 +1755,11 @@
           </div>
           <div class="bar-metric">
             <div class="bm-top"><span>V_lip vs V_stall</span><b id="kpiVlipText">—</b></div>
-            <div class="bm-track"><div id="kpiVlipBar" class="bm-fill" style="width:0%;background:var(--green)"></div></div>
+            <div class="bm-track"><div id="kpiVlipBar" class="bm-fill" style="width:0%;background:var(--pine)"></div></div>
           </div>
           <div class="bar-metric">
             <div class="bm-top"><span>Max Wing Load</span><b id="kpiLoadText">0%</b></div>
-            <div class="bm-track"><div id="kpiLoadBar" class="bm-fill" style="width:0%;background:var(--accent)"></div></div>
+            <div class="bm-track"><div id="kpiLoadBar" class="bm-fill" style="width:0%;background:var(--cobalt)"></div></div>
           </div>
         </div>
 
@@ -1444,7 +1789,7 @@
             <div id="forensicsBadge" class="forensics-badge clean">AWAITING LAUNCH</div>
           </div>
           <div id="forensicsText" class="forensics-text">
-            Hit <b>LAUNCH</b> or pick a preset to run the calibrated 240 Hz RK4 physics solver and inspect flight forensics.
+            Hit <b>LAUNCH</b> or select a preset to run the calibrated 240 Hz RK4 solver and inspect flight forensics.
           </div>
           <div id="forensicsFixes" class="forensics-fixes"></div>
         </div>
@@ -3246,7 +3591,7 @@ function analyzeFlight(res, craft, crew) {
   }
   return {
     code: 'CLEAN_OPTIMAL_GLIDE', severity: 'clean',
-    title: res.official_distance_m >= WR_DISTANCE_M ? '🏆 WORLD RECORD FLIGHT!' : 'CLEAN AERODYNAMIC GLIDE',
+    title: res.official_distance_m >= WR_DISTANCE_M ? 'WORLD RECORD FLIGHT' : 'CLEAN AERODYNAMIC GLIDE',
     text: `Textbook ${res.official_distance_m.toFixed(1)} m (${(res.official_distance_m * 3.28084).toFixed(0)} ft) flight with mean L/D ${res.mean_LD.toFixed(1)} (peak ${res.max_LD.toFixed(1)}) and ${(res.peak_load_ratio * 100).toFixed(0)}% peak spar load.`,
     fixes: [
       { label: 'Try +0.35 m/s Updraft', apply: (_c, _cr, en) => { en.pier_updraft_ms = 0.35; } },
@@ -3260,7 +3605,22 @@ function analyzeFlight(res, craft, crew) {
 // UI STATE, LIVE SIMULATION LOOP, CANVAS2D RENDERER, CHARTS & 2D SWEEP LAB
 // =============================================================================
 
-const GHOST_COLORS = ['#a855f7', '#ec4899', '#f97316', '#22c55e', '#facc15'];
+const GHOST_COLORS = ['#1C4B82', '#1B6B44', '#A8620A', '#8C2D52', '#4A5260'];
+const CRAFT_EDITORIAL_LIVERY = {
+  chicken_whisperers: '#DF9F1F',
+  breeze_rider: '#1C4B82',
+  barnstormer_biplane: '#C42A1E',
+  stealth_manta: '#2C3440',
+  flying_couch: '#B84A24',
+  featherweight_origami: '#D4C7AE',
+  tandem_dragonfly: '#1B6B44',
+  carbon_albatross: '#ECE8DF'
+};
+const SVG_PLAY_SM = '<svg class="ico-sm" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1.5L10.5 6L2.5 10.5Z"/></svg>';
+const SVG_PAUSE_SM = '<svg class="ico-sm" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect x="2" y="1.5" width="3" height="9"/><rect x="7" y="1.5" width="3" height="9"/></svg>';
+const SVG_CHEV_UP = '<svg class="ico-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2.5 8L6 4.5L9.5 8"/></svg>';
+const SVG_CHEV_DN = '<svg class="ico-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="square" aria-hidden="true"><path d="M2.5 4.5L6 8L9.5 4.5"/></svg>';
+const SVG_FIX_ARROW = '<svg class="ico-sm" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="square" aria-hidden="true"><path d="M2 6h7.5M6.5 3l3 3-3 3"/></svg>';
 
 const appState = {
   presetId: 'chicken_whisperers',
@@ -3628,148 +3988,175 @@ function renderMainViewport() {
   const wToSX = (xM) => w * 0.48 + (xM - appState.camX) * sc;
   const aToSY = (altM) => waterScreenY - altM * sc;
 
-  // 1. Coastal Sky Gradient
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, waterScreenY);
-  skyGrad.addColorStop(0, '#0c2348');
-  skyGrad.addColorStop(0.45, '#1d5b96');
-  skyGrad.addColorStop(0.82, '#62b3db');
-  skyGrad.addColorStop(1, '#c7e8f5');
+  // 1. Clean Sunlit Coastal Daylight Sky Gradient
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, Math.max(20, waterScreenY));
+  skyGrad.addColorStop(0, '#D8E6F1');
+  skyGrad.addColorStop(0.55, '#E4EDF4');
+  skyGrad.addColorStop(1, '#EEF2F4');
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, w, Math.max(0, waterScreenY + 2));
 
-  // Sun glow
-  const sunX = w * 0.80 - appState.camX * 0.3;
-  const sunY = Math.max(48, waterScreenY * 0.24);
-  const sunGrad = ctx.createRadialGradient(sunX, sunY, 4, sunX, sunY, 110);
-  sunGrad.addColorStop(0, 'rgba(255, 250, 220, 0.95)');
-  sunGrad.addColorStop(0.25, 'rgba(253, 224, 130, 0.45)');
-  sunGrad.addColorStop(1, 'rgba(253, 224, 130, 0)');
+  // Subtle Atmospheric Sun Haze
+  const sunX = w * 0.80 - appState.camX * 0.25;
+  const sunY = Math.max(46, waterScreenY * 0.24);
+  const sunGrad = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 130);
+  sunGrad.addColorStop(0, 'rgba(255, 252, 244, 0.78)');
+  sunGrad.addColorStop(0.32, 'rgba(250, 244, 230, 0.28)');
+  sunGrad.addColorStop(1, 'rgba(250, 244, 230, 0)');
   ctx.fillStyle = sunGrad;
-  ctx.beginPath(); ctx.arc(sunX, sunY, 110, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(sunX, sunY, 130, 0, Math.PI * 2); ctx.fill();
 
-  // Parallax Clouds
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-  const cloudDrift = appState.waterTime * (-env.wind_speed_ms * 1.4 - 2.0);
+  // Refined Architectural Maritime Clouds
+  const cloudDrift = appState.waterTime * (-env.wind_speed_ms * 1.1 - 1.5);
   for (let i = 0; i < 6; i++) {
-    const cx = (((i * 290 + cloudDrift - appState.camX * 2.0) % (w + 260)) + (w + 260)) % (w + 260) - 130;
-    const cy = 48 + (i % 3) * 34;
-    drawCloud(ctx, cx, cy, 26 + (i % 3) * 10);
+    const cx = (((i * 290 + cloudDrift - appState.camX * 1.6) % (w + 280)) + (w + 280)) % (w + 280) - 140;
+    const cy = 54 + (i % 3) * 32;
+    drawCloud(ctx, cx, cy, 24 + (i % 3) * 9);
   }
 
-  // Distant Harbor Hills & Skyline (subtle parallax)
-  ctx.fillStyle = 'rgba(29, 64, 102, 0.45)';
+  // Subtle Atmospheric Coastal Hills & Headland Silhouette (2 parallax bands)
+  ctx.fillStyle = 'rgba(74, 96, 120, 0.13)';
   ctx.beginPath();
   ctx.moveTo(0, waterScreenY);
-  for (let sx = 0; sx <= w + 60; sx += 60) {
-    const wx = sx + appState.camX * 1.8;
-    const ridge = 18 + 14 * Math.sin(wx * 0.0045) + 9 * Math.cos(wx * 0.011);
-    ctx.lineTo(sx, waterScreenY - Math.max(4, ridge));
+  for (let sx = 0; sx <= w + 60; sx += 50) {
+    const wx = sx + appState.camX * 1.1;
+    const ridge = 24 + 16 * Math.sin(wx * 0.0036 + 0.8) + 8 * Math.cos(wx * 0.0085);
+    ctx.lineTo(sx, waterScreenY - Math.max(5, ridge));
   }
   ctx.lineTo(w, waterScreenY);
   ctx.closePath();
   ctx.fill();
 
-  // Subtle Altitude Grid Lines in Sky (every 5 m)
+  ctx.fillStyle = 'rgba(46, 68, 92, 0.18)';
+  ctx.beginPath();
+  ctx.moveTo(0, waterScreenY);
+  for (let sx = 0; sx <= w + 60; sx += 50) {
+    const wx = sx + appState.camX * 1.8;
+    const ridge = 12 + 10 * Math.sin(wx * 0.0052) + 6 * Math.cos(wx * 0.012);
+    ctx.lineTo(sx, waterScreenY - Math.max(3, ridge));
+  }
+  ctx.lineTo(w, waterScreenY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Warm Drafting-Rule Altitude & Station Gridlines in Sky
   ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.09)';
+  ctx.strokeStyle = 'rgba(20, 24, 31, 0.08)';
   ctx.lineWidth = 1;
-  ctx.font = '600 10px ui-monospace, monospace';
-  ctx.fillStyle = 'rgba(255,255,255,0.45)';
+  ctx.font = '500 9.5px "IBM Plex Mono", ui-monospace, monospace';
+  ctx.fillStyle = 'rgba(20, 24, 31, 0.48)';
   for (let altM = 5; altM <= 25; altM += 5) {
-    const sy = aToSY(altM);
-    if (sy > 30 && sy < waterScreenY - 12) {
+    const sy = Math.round(aToSY(altM)) + 0.5;
+    if (sy > 44 && sy < waterScreenY - 12) {
       ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(w, sy); ctx.stroke();
-      ctx.fillText(appState.imperial ? `${Math.round(altM * 3.28084)}ft` : `${altM}m`, 8, sy - 3);
+      ctx.fillText(appState.imperial ? `${Math.round(altM * 3.28084)} ft` : `${altM} m`, 10, sy - 4);
+    }
+  }
+  // Subtle vertical drafting datum lines every 20 m
+  ctx.strokeStyle = 'rgba(20, 24, 31, 0.05)';
+  for (let xm = -20; xm <= 140; xm += 20) {
+    const sx = Math.round(wToSX(xm)) + 0.5;
+    if (sx > 20 && sx < w - 20) {
+      ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, waterScreenY); ctx.stroke();
     }
   }
   ctx.restore();
 
-  // 2. Water Body & Animated Ripples
+  // 2. Clean Slate-Navy Harbor Water & Understated Foam Wave Crests
   const waterGrad = ctx.createLinearGradient(0, waterScreenY, 0, h);
-  waterGrad.addColorStop(0, '#0c5280');
-  waterGrad.addColorStop(0.28, '#083a5e');
-  waterGrad.addColorStop(1, '#041d33');
+  waterGrad.addColorStop(0, '#1E466E');
+  waterGrad.addColorStop(0.32, '#193B5D');
+  waterGrad.addColorStop(1, '#15324F');
   ctx.fillStyle = waterGrad;
   ctx.fillRect(0, waterScreenY, w, h - waterScreenY);
 
-  // Shimmering water wave bands
+  // Crisp 1px horizon waterline
+  ctx.fillStyle = 'rgba(250, 248, 244, 0.55)';
+  ctx.fillRect(0, waterScreenY, w, 1.2);
+
+  // Understated white-foam wave crests
   ctx.save();
   for (let layer = 0; layer < 4; layer++) {
-    const yBase = waterScreenY + 3 + layer * 14;
+    const yBase = waterScreenY + 4 + layer * 14;
     if (yBase > h) break;
-    ctx.strokeStyle = `rgba(186, 230, 253, ${0.26 - layer * 0.05})`;
-    ctx.lineWidth = layer === 0 ? 1.8 : 1.1;
+    ctx.strokeStyle = `rgba(244, 241, 234, ${0.22 - layer * 0.045})`;
+    ctx.lineWidth = layer === 0 ? 1.5 : 1.0;
     ctx.beginPath();
-    const waveShift = appState.waterTime * (2.5 + layer * 0.9) * (env.wind_speed_ms >= 0 ? -1 : 1);
+    const waveShift = appState.waterTime * (2.2 + layer * 0.8) * (env.wind_speed_ms >= 0 ? -1 : 1);
     for (let sx = 0; sx <= w; sx += 16) {
       const worldX = appState.camX + (sx - w * 0.48) / sc;
-      const wy = yBase + Math.sin(worldX * 0.9 + waveShift + layer * 1.7) * (1.8 + layer * 0.5);
+      const wy = yBase + Math.sin(worldX * 0.85 + waveShift + layer * 1.7) * (1.5 + layer * 0.4);
       if (sx === 0) ctx.moveTo(sx, wy); else ctx.lineTo(sx, wy);
     }
     ctx.stroke();
   }
   ctx.restore();
 
-  // 3. Distance Marker Buoys every 10 m & Iconic 78.64 m World Record Buoy/Flag
+  // 3. Distance Marker Buoys every 10 m & Aviation-Red 78.64 m WR Datum Flag
   for (let xm = 10; xm <= 140; xm += 10) {
     const bx = wToSX(xm);
     if (bx < -40 || bx > w + 40) continue;
-    const bob = Math.sin(appState.waterTime * 2.4 + xm) * 2.0;
+    const bob = Math.sin(appState.waterTime * 2.2 + xm) * 1.6;
     const by = waterScreenY + bob;
     // Buoy float
-    ctx.fillStyle = xm % 20 === 0 ? '#f97316' : '#e2e8f0';
-    ctx.beginPath(); ctx.ellipse(bx, by, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.moveTo(bx, by - 2); ctx.lineTo(bx, by - 14); ctx.stroke();
-    ctx.fillStyle = 'rgba(15,23,42,0.75)';
+    ctx.fillStyle = xm % 20 === 0 ? '#D42A1E' : '#FAF8F4';
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(bx, by, 5, 2.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(20, 24, 31, 0.72)'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(bx, by - 2); ctx.lineTo(bx, by - 13); ctx.stroke();
+    // Crisp parchment distance plate
     const lbl = appState.imperial ? `${Math.round(xm * 3.28084)}ft` : `${xm}m`;
-    ctx.fillRect(bx - 16, by + 6, 32, 13);
-    ctx.fillStyle = '#e2e8f0'; ctx.font = '700 9.5px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(lbl, bx, by + 15.5);
+    ctx.fillStyle = 'rgba(250, 248, 244, 0.92)';
+    ctx.strokeStyle = '#B5AEA0'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(bx - 16, by + 6, 32, 13, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#14181F'; ctx.font = '600 9px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(lbl, bx, by + 15.2);
   }
 
-  // World Record Buoy at 78.64 m (258 ft)
+  // World Record Datum Line & Aviation Signal Red Flag at 78.64 m (258 ft)
   const wrX = wToSX(WR_DISTANCE_M);
   if (wrX > -60 && wrX < w + 60) {
-    const bob = Math.sin(appState.waterTime * 2.8) * 2.4;
+    const bob = Math.sin(appState.waterTime * 2.5) * 1.8;
     const wy = waterScreenY + bob;
-    // Vertical gold reference beam
+    // Vertical Aviation Signal Red datum rule
     ctx.save();
-    ctx.setLineDash([5, 5]);
-    ctx.strokeStyle = 'rgba(250, 204, 21, 0.55)';
-    ctx.lineWidth = 1.5;
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(212, 42, 30, 0.62)';
+    ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(wrX, wy - 4); ctx.lineTo(wrX, 38); ctx.stroke();
     ctx.restore();
 
     // Buoy body
-    ctx.fillStyle = '#facc15';
-    ctx.beginPath(); ctx.ellipse(wrX, wy, 9, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#D42A1E';
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.ellipse(wrX, wy, 8.5, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(wrX, wy - 3); ctx.lineTo(wrX, wy - 34); ctx.stroke();
 
-    // Waving Gold WR Flag
-    const flutter = Math.sin(appState.waterTime * 7.0) * 3;
-    ctx.fillStyle = '#facc15';
+    // Waving Signal Red WR Pennant
+    const flutter = Math.sin(appState.waterTime * 6.5) * 2.5;
+    ctx.fillStyle = '#D42A1E';
     ctx.beginPath();
     ctx.moveTo(wrX, wy - 34);
-    ctx.lineTo(wrX + 26, wy - 28 + flutter);
-    ctx.lineTo(wrX, wy - 21);
+    ctx.lineTo(wrX + 24, wy - 28 + flutter);
+    ctx.lineTo(wrX, wy - 22);
     ctx.closePath();
     ctx.fill();
 
-    // Badge
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
-    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 1.2;
-    ctx.beginPath(); ctx.roundRect(wrX - 42, wy - 56, 84, 18, 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#facc15'; ctx.font = '800 9.5px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(appState.imperial ? '★ WR 258 ft' : '★ WR 78.64m', wrX, wy - 44);
+    // Crisp Swiss Datum Plate (zero star emoji)
+    ctx.fillStyle = 'rgba(250, 248, 244, 0.96)';
+    ctx.strokeStyle = '#D42A1E'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(wrX - 41, wy - 56, 82, 18, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#D42A1E'; ctx.fillRect(wrX - 41, wy - 56, 4, 18);
+    ctx.fillStyle = '#14181F'; ctx.font = '600 9.5px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(appState.imperial ? 'WR 258 ft' : 'WR 78.64m', wrX + 2, wy - 44);
   }
   ctx.textAlign = 'left';
 
-  // 4. Launch Pier & Truss Ramp Deck
+  // 4. Launch Pier & Architectural Timber/Steel Truss Ramp Deck
   drawLaunchPier(ctx, env, wToSX, aToSY, waterScreenY, sc, appState.waterTime);
 
-  // 5. Ground-Effect Shimmer Band (Overlay)
+  // 5. Pine Ground-Effect Cushion Shimmer (Overlay)
   if (appState.overlays.ge && f.phi_ge < 0.94 && !f.splashed) {
     const intensity = clamp((1.0 - f.phi_ge) / 0.72, 0.08, 1.0);
     const sxC = wToSX(f.X);
@@ -3778,9 +4165,9 @@ function renderMainViewport() {
     const syCraft = aToSY(f.alt);
     const bandW = Math.max(24, craft.root_chord * sc * 1.45);
     const grad = ctx.createLinearGradient(sxC, syCraft, sxC, sySurf);
-    grad.addColorStop(0, `rgba(34, 211, 238, ${0.06 * intensity})`);
-    grad.addColorStop(0.65, `rgba(34, 211, 238, ${0.32 * intensity})`);
-    grad.addColorStop(1, `rgba(103, 232, 249, ${0.65 * intensity})`);
+    grad.addColorStop(0, `rgba(27, 107, 68, ${0.03 * intensity})`);
+    grad.addColorStop(0.65, `rgba(27, 107, 68, ${0.18 * intensity})`);
+    grad.addColorStop(1, `rgba(27, 107, 68, ${0.34 * intensity})`);
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(sxC - bandW * 0.4, syCraft);
@@ -3790,13 +4177,13 @@ function renderMainViewport() {
     ctx.closePath();
     ctx.fill();
 
-    // GE badge
+    // GE readout tag on warm parchment
     if (f.lip_crossed) {
-      ctx.fillStyle = 'rgba(8, 47, 73, 0.85)';
-      ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(sxC - 34, sySurf - 17, 68, 14, 4); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#67e8f9'; ctx.font = '800 9px ui-monospace, monospace'; ctx.textAlign = 'center';
-      ctx.fillText(`GE -${Math.round((1 - f.phi_ge) * 100)}% Di`, sxC, sySurf - 7);
+      ctx.fillStyle = 'rgba(250, 248, 244, 0.94)';
+      ctx.strokeStyle = '#1B6B44'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(sxC - 35, sySurf - 18, 70, 14, 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1B6B44'; ctx.font = '600 9px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
+      ctx.fillText(`GE -${Math.round((1 - f.phi_ge) * 100)}% Di`, sxC, sySurf - 8);
       ctx.textAlign = 'left';
     }
   }
@@ -3808,10 +4195,10 @@ function renderMainViewport() {
     }
   }
 
-  // 7. Current Flight Smoke / Vortex Trajectory Ribbon (colored by Airspeed or L/D)
+  // 7. Current Flight Trajectory Ribbon (Editorial Cobalt -> Pine -> Ochre -> Signal Red)
   if (appState.overlays.trail && appState.viewFrameIdx > 1) {
     ctx.save();
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 2.8;
     ctx.lineCap = 'round';
     const maxI = appState.viewFrameIdx;
     for (let i = 1; i <= maxI; i++) {
@@ -3819,14 +4206,13 @@ function renderMainViewport() {
       const x0 = wToSX(p0.X), y0 = aToSY(p0.alt);
       const x1 = wToSX(p1.X), y1 = aToSY(p1.alt);
       if (p1.stalled) {
-        ctx.strokeStyle = 'rgba(239, 68, 68, 0.88)';
+        ctx.strokeStyle = 'rgba(212, 42, 30, 0.88)';
         ctx.setLineDash([4, 4]);
       } else if (p1.wing_broken) {
-        ctx.strokeStyle = 'rgba(249, 115, 22, 0.9)';
+        ctx.strokeStyle = 'rgba(168, 98, 10, 0.92)';
         ctx.setLineDash([2, 3]);
       } else {
         ctx.setLineDash([]);
-        // Color smoothly by L/D (when airborne) or airspeed
         const norm = p1.lip_crossed ? clamp(p1.ld / 14.0, 0, 1) : clamp(p1.Va / 12.0, 0, 1);
         ctx.strokeStyle = speedLdColor(norm);
       }
@@ -3848,7 +4234,7 @@ function renderMainViewport() {
     drawAirflowOverlay(ctx, f, craft, wToSX, aToSY, sc, appState.waterTime);
   }
 
-  // 11. Parametric Craft Rendering (with wing flex, spar snap, pilot posture & livery)
+  // 11. Parametric Craft Rendering (with wing flex, spar snap, pilot posture & editorial livery)
   drawCraft(ctx, f, craft, wToSX, aToSY, sc, 1.0, null);
 
   // 12. CG & Neutral Point Markers (Overlay)
@@ -3865,16 +4251,16 @@ function renderMainViewport() {
   for (const p of appState.particles) {
     const px = wToSX(p.x), py = aToSY(p.alt);
     if (p.type === 'water') {
-      ctx.fillStyle = `rgba(224, 242, 254, ${p.life * 0.9})`;
+      ctx.fillStyle = `rgba(244, 241, 234, ${p.life * 0.92})`;
       ctx.beginPath(); ctx.arc(px, py, p.r, 0, Math.PI * 2); ctx.fill();
     } else if (p.type === 'ring') {
-      ctx.strokeStyle = `rgba(224, 242, 254, ${p.life * 0.7})`;
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = `rgba(244, 241, 234, ${p.life * 0.65})`;
+      ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.ellipse(px, waterScreenY + 2, p.rx * sc, p.rx * sc * 0.22, 0, 0, Math.PI * 2); ctx.stroke();
     } else if (p.type === 'debris') {
       ctx.save();
       ctx.translate(px, py); ctx.rotate(p.rot);
-      ctx.fillStyle = `rgba(251, 146, 60, ${p.life})`;
+      ctx.fillStyle = `rgba(168, 98, 10, ${p.life})`;
       ctx.fillRect(-p.r, -p.r * 0.4, p.r * 2, p.r * 0.8);
       ctx.restore();
     }
@@ -3885,34 +4271,46 @@ function renderMainViewport() {
     const sx = wToSX(appState.lastResult.official_distance_m);
     const sy = waterScreenY;
     ctx.save();
-    ctx.fillStyle = '#06b6d4';
-    ctx.beginPath(); ctx.arc(sx, sy, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#67e8f9'; ctx.lineWidth = 2;
+    ctx.fillStyle = '#D42A1E';
+    ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.8;
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 38); ctx.stroke();
-    ctx.fillStyle = 'rgba(8, 17, 34, 0.92)';
-    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.roundRect(sx - 44, sy - 58, 88, 22, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#38bdf8'; ctx.font = '800 11px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText(fmtDist(appState.lastResult.official_distance_m), sx, sy - 43);
+    ctx.fillStyle = 'rgba(250, 248, 244, 0.96)';
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(sx - 43, sy - 59, 86, 21, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#D42A1E'; ctx.fillRect(sx - 43, sy - 59, 4, 21);
+    ctx.fillStyle = '#14181F'; ctx.font = '600 11px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText(fmtDist(appState.lastResult.official_distance_m), sx + 2, sy - 44.5);
     ctx.restore();
   }
 }
 
 function drawCloud(ctx, x, y, r) {
+  ctx.save();
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.arc(x + r * 0.9, y - r * 0.2, r * 0.8, 0, Math.PI * 2);
-  ctx.arc(x + r * 1.7, y + r * 0.05, r * 0.72, 0, Math.PI * 2);
-  ctx.arc(x - r * 0.8, y + r * 0.1, r * 0.65, 0, Math.PI * 2);
+  ctx.arc(x + r * 0.88, y - r * 0.18, r * 0.78, 0, Math.PI * 2);
+  ctx.arc(x + r * 1.65, y + r * 0.08, r * 0.68, 0, Math.PI * 2);
+  ctx.arc(x - r * 0.76, y + r * 0.12, r * 0.62, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
 }
 
 function speedLdColor(t) {
-  // Deep blue -> cyan -> bright emerald -> gold
-  const r = Math.round(t < 0.5 ? 20 + t * 80 : 60 + (t - 0.5) * 380);
-  const g = Math.round(t < 0.5 ? 140 + t * 180 : 230 - (t - 0.5) * 50);
-  const b = Math.round(t < 0.5 ? 245 - t * 110 : 190 - (t - 0.5) * 340);
-  return `rgba(${clamp(r,0,255)}, ${clamp(g,0,255)}, ${clamp(b,0,255)}, 0.92)`;
+  // Editorial engineering scale: Cobalt (#1C4B82) -> Pine (#1B6B44) -> Ochre (#A8620A)
+  const stops = [
+    [28, 75, 130],   // Cobalt
+    [27, 107, 68],   // Pine
+    [168, 98, 10]    // Ochre
+  ];
+  const u = clamp(t, 0, 1) * (stops.length - 1);
+  const idx = Math.min(stops.length - 2, Math.floor(u));
+  const f = u - idx;
+  const r = Math.round(stops[idx][0] + f * (stops[idx + 1][0] - stops[idx][0]));
+  const g = Math.round(stops[idx][1] + f * (stops[idx + 1][1] - stops[idx][1]));
+  const b = Math.round(stops[idx][2] + f * (stops[idx + 1][2] - stops[idx][2]));
+  return `rgba(${r}, ${g}, ${b}, 0.90)`;
 }
 
 function drawLaunchPier(ctx, env, wToSX, aToSY, waterScreenY, sc, tWater) {
@@ -3924,11 +4322,11 @@ function drawLaunchPier(ctx, env, wToSX, aToSY, waterScreenY, sc, tWater) {
   const sx0 = wToSX(xStart), sy0 = aToSY(deckAlt(xStart));
   const sx1 = wToSX(xEnd), sy1 = aToSY(deckAlt(xEnd));
 
-  // Support pilings & diagonal truss bracing
+  // Architectural Steel Pilings & Diagonal Truss Bracing
   ctx.save();
   const numBents = Math.max(4, Math.ceil(env.L_ramp / 5.0));
   const bentStep = env.L_ramp / numBents;
-  ctx.strokeStyle = '#334155';
+  ctx.strokeStyle = '#2B3442';
   ctx.lineWidth = Math.max(2, sc * 0.12);
   for (let i = 0; i <= numBents; i++) {
     const xb = xStart + i * bentStep;
@@ -3939,52 +4337,60 @@ function drawLaunchPier(ctx, env, wToSX, aToSY, waterScreenY, sc, tWater) {
     if (i < numBents) {
       const xb2 = xStart + (i + 1) * bentStep;
       const sxb2 = wToSX(xb2), syb2 = aToSY(deckAlt(xb2));
-      ctx.strokeStyle = 'rgba(71, 85, 105, 0.72)';
-      ctx.lineWidth = Math.max(1.2, sc * 0.06);
+      ctx.strokeStyle = 'rgba(43, 52, 66, 0.50)';
+      ctx.lineWidth = Math.max(1.1, sc * 0.055);
       ctx.beginPath();
       ctx.moveTo(sxb, syb + 8); ctx.lineTo(sxb2, waterScreenY);
       ctx.moveTo(sxb2, syb2 + 8); ctx.lineTo(sxb, waterScreenY);
       ctx.stroke();
-      ctx.strokeStyle = '#334155';
+      ctx.strokeStyle = '#2B3442';
       ctx.lineWidth = Math.max(2, sc * 0.12);
     }
   }
 
-  // Pier main girder beam
-  ctx.strokeStyle = '#1e293b';
-  ctx.lineWidth = Math.max(5, sc * 0.38);
+  // Pier main structural steel girder beam
+  ctx.strokeStyle = '#14181F';
+  ctx.lineWidth = Math.max(5, sc * 0.36);
   ctx.beginPath(); ctx.moveTo(sx0, sy0 + Math.max(3, sc * 0.18)); ctx.lineTo(sx1, sy1 + Math.max(3, sc * 0.18)); ctx.stroke();
 
-  // Deck surface stripe (surface-aware color)
-  const surfCol = env.surface === 'astro_turf' ? '#15803d' : (env.surface === 'smooth_aluminum' ? '#94a3b8' : (env.surface === 'wet_plywood' ? '#785a3a' : '#b45309'));
+  // Deck surface stripe (surface-aware architectural material tone)
+  const surfCol = env.surface === 'astro_turf' ? '#2A6B49'
+    : (env.surface === 'smooth_aluminum' ? '#8E97A4'
+    : (env.surface === 'wet_plywood' ? '#6B543E' : '#9E7247'));
   ctx.strokeStyle = surfCol;
   ctx.lineWidth = Math.max(3, sc * 0.18);
   ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx1, sy1); ctx.stroke();
 
-  // Red Bull red/white safety lip edge
+  // Aviation Signal Red safety lip edge
   const lipMarkX = wToSX(-1.5);
-  ctx.strokeStyle = '#ef4444';
+  ctx.strokeStyle = '#D42A1E';
   ctx.lineWidth = Math.max(3.5, sc * 0.20);
   ctx.beginPath(); ctx.moveTo(lipMarkX, aToSY(deckAlt(-1.5))); ctx.lineTo(sx1, sy1); ctx.stroke();
 
   // Deck distance ticks every 5 m
-  ctx.fillStyle = 'rgba(241, 245, 249, 0.72)';
-  ctx.font = '700 9px ui-monospace, monospace';
+  ctx.fillStyle = '#14181F';
+  ctx.font = '600 9px "IBM Plex Mono", ui-monospace, monospace';
   ctx.textAlign = 'center';
   for (let xm = 0; xm >= -env.L_ramp; xm -= 5) {
     const tx = wToSX(xm), ty = aToSY(deckAlt(xm));
-    ctx.fillRect(tx - 1, ty, 2, 7);
-    if (sc > 10) ctx.fillText(`${xm}m`, tx, ty + 18);
+    ctx.fillStyle = '#FAF8F4';
+    ctx.fillRect(tx - 1, ty, 2, 6);
+    if (sc > 10) {
+      ctx.fillStyle = 'rgba(250, 248, 244, 0.85)';
+      ctx.fillRect(tx - 13, ty + 9, 26, 11);
+      ctx.fillStyle = '#14181F';
+      ctx.fillText(`${xm}m`, tx, ty + 17.5);
+    }
   }
 
-  // Starting chalk line at -L_run
+  // Starting chalk datum at -L_run
   const startX = wToSX(-env.L_run), startY = aToSY(deckAlt(-env.L_run));
-  ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(startX, startY - 6); ctx.lineTo(startX, startY + 2); ctx.stroke();
+  ctx.strokeStyle = '#A8620A'; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(startX, startY - 7); ctx.lineTo(startX, startY + 2); ctx.stroke();
 
-  // Animated Windsock at Ramp Lip!
+  // Animated Windsock at Ramp Lip
   const poleX = sx1 - 3, poleBaseY = sy1, poleTopY = sy1 - Math.max(24, sc * 1.45);
-  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2;
+  ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.8;
   ctx.beginPath(); ctx.moveTo(poleX, poleBaseY); ctx.lineTo(poleX, poleTopY); ctx.stroke();
   const ws = env.wind_speed_ms;
   const sockDir = ws >= 0 ? -1 : 1; // headwind blows toward -X (left)
@@ -3998,11 +4404,12 @@ function drawLaunchPier(ctx, env, wToSX, aToSY, waterScreenY, sc, tWater) {
     const xB = poleX + sockDir * sockLen * t1;
     const yB = poleTopY + droop * t1;
     const r0 = 5.5 - seg * 0.9, r1 = 5.5 - (seg + 1) * 0.9;
-    ctx.fillStyle = seg % 2 === 0 ? '#ef4444' : '#ffffff';
+    ctx.fillStyle = seg % 2 === 0 ? '#D42A1E' : '#FAF8F4';
+    ctx.strokeStyle = 'rgba(20, 24, 31, 0.45)'; ctx.lineWidth = 0.6;
     ctx.beginPath();
     ctx.moveTo(xA, yA - r0 * 0.5); ctx.lineTo(xB, yB - r1 * 0.5);
     ctx.lineTo(xB, yB + r1 * 0.5); ctx.lineTo(xA, yA + r0 * 0.5);
-    ctx.closePath(); ctx.fill();
+    ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 }
@@ -4026,10 +4433,9 @@ function drawPushCrew(ctx, f, craft, crew, env, wToSX, aToSY, sc) {
     // Stride phase proportional to distance run
     const distRun = Math.max(0, runnerX - (-env.L_run - stagger));
     const stride = released ? 0.35 : Math.sin(distRun * 2.6 + i * 1.4);
-    const lean = released ? -0.18 : 0.34; // leans forward while pushing, back while braking!
+    const lean = released ? -0.18 : 0.34;
 
-    ctx.strokeStyle = i % 2 === 0 ? '#0f172a' : '#1e293b';
-    ctx.fillStyle = i % 2 === 0 ? '#ef4444' : '#38bdf8';
+    ctx.strokeStyle = '#14181F';
     ctx.lineWidth = Math.max(2.0, hPx * 0.11);
     ctx.lineCap = 'round';
 
@@ -4043,13 +4449,13 @@ function drawPushCrew(ctx, f, craft, crew, env, wToSX, aToSY, sc) {
     ctx.moveTo(hipX, hipY); ctx.lineTo(hipX - stride * hPx * 0.28, sy - Math.max(0, -stride * 3));
     ctx.stroke();
 
-    // Torso (jersey color)
-    ctx.strokeStyle = i % 2 === 0 ? '#ef4444' : '#0284c7';
+    // Torso (Signal Red & Cobalt team jerseys)
+    ctx.strokeStyle = i % 2 === 0 ? '#D42A1E' : '#1C4B82';
     ctx.lineWidth = Math.max(2.8, hPx * 0.15);
     ctx.beginPath(); ctx.moveTo(hipX, hipY); ctx.lineTo(shX, shY); ctx.stroke();
 
-    // Arms reaching forward to push (or raised in celebration after launch!)
-    ctx.strokeStyle = '#0f172a';
+    // Arms reaching forward to push (or raised after launch)
+    ctx.strokeStyle = '#14181F';
     ctx.lineWidth = Math.max(1.8, hPx * 0.09);
     ctx.beginPath();
     if (released && f.lip_crossed) {
@@ -4060,7 +4466,7 @@ function drawPushCrew(ctx, f, craft, crew, env, wToSX, aToSY, sc) {
     ctx.stroke();
 
     // Head
-    ctx.fillStyle = '#0f172a';
+    ctx.fillStyle = '#14181F';
     ctx.beginPath(); ctx.arc(shX + Math.sin(lean) * hPx * 0.11, shY - hPx * 0.12, Math.max(2.5, hPx * 0.10), 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
@@ -4073,9 +4479,9 @@ function drawDetachedDolly(ctx, dolly, craft, wToSX, aToSY, sc) {
   ctx.rotate(-dolly.theta);
   const wb = craft.wheelbase * sc;
   const r = Math.max(3, craft.wheel_radius * sc);
-  ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#4A5260'; ctx.lineWidth = 2.4;
   ctx.beginPath(); ctx.moveTo(-wb * 0.5, 0); ctx.lineTo(wb * 0.5, 0); ctx.stroke();
-  ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.4;
+  ctx.fillStyle = '#14181F'; ctx.strokeStyle = '#FAF8F4'; ctx.lineWidth = 1.3;
   ctx.beginPath(); ctx.arc(-wb * 0.5, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.beginPath(); ctx.arc(wb * 0.5, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   ctx.restore();
@@ -4086,8 +4492,8 @@ function drawGhostTrailAndCraft(ctx, ghost, currentT, wToSX, aToSY, sc) {
   if (!gf || gf.length < 2) return;
   ctx.save();
   ctx.strokeStyle = ghost.color;
-  ctx.globalAlpha = 0.65;
-  ctx.lineWidth = 2.0;
+  ctx.globalAlpha = 0.62;
+  ctx.lineWidth = 1.8;
   ctx.setLineDash([6, 4]);
   ctx.beginPath();
   for (let i = 0; i < gf.length; i++) {
@@ -4101,7 +4507,7 @@ function drawGhostTrailAndCraft(ctx, ghost, currentT, wToSX, aToSY, sc) {
   let idx = 0;
   while (idx < gf.length - 1 && gf[idx].t < currentT) idx++;
   const snap = gf[idx];
-  drawCraft(ctx, snap, ghost.craft, wToSX, aToSY, sc, 0.42, ghost.color);
+  drawCraft(ctx, snap, ghost.craft, wToSX, aToSY, sc, 0.40, ghost.color);
   ctx.restore();
 }
 
@@ -4113,20 +4519,20 @@ function drawAirflowOverlay(ctx, f, craft, wToSX, aToSY, sc, tAnim) {
   ctx.save();
   ctx.translate(sx, sy);
 
-  // Stall Warning Glow Aura
+  // Subtle Stall Warning Aura
   if (f.lip_crossed && stallFrac > 0.05) {
-    const glowR = Math.max(22, craft.root_chord * sc * 0.9);
-    const col = f.stalled ? `rgba(239, 68, 68, ${0.38 + 0.16 * Math.sin(tAnim * 18)})` : `rgba(245, 158, 11, ${0.28 * stallFrac})`;
+    const glowR = Math.max(22, craft.root_chord * sc * 0.85);
+    const col = f.stalled ? `rgba(212, 42, 30, ${0.24 + 0.10 * Math.sin(tAnim * 16)})` : `rgba(168, 98, 10, ${0.18 * stallFrac})`;
     const grd = ctx.createRadialGradient(0, 0, 4, 0, 0, glowR);
-    grd.addColorStop(0, col); grd.addColorStop(1, 'rgba(0,0,0,0)');
+    grd.addColorStop(0, col); grd.addColorStop(1, 'rgba(212, 42, 30, 0)');
     ctx.fillStyle = grd;
     ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
   }
 
-  // Animated relative airflow streamlines
+  // Animated relative airflow streamlines (Cobalt laminar -> Signal Red separated)
   ctx.rotate(flowAng);
-  ctx.strokeStyle = f.stalled ? 'rgba(248, 113, 113, 0.65)' : 'rgba(186, 230, 253, 0.55)';
-  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = f.stalled ? 'rgba(212, 42, 30, 0.70)' : 'rgba(28, 75, 130, 0.42)';
+  ctx.lineWidth = 1.3;
   const phase = (tAnim * f.Va * 18) % 24;
   for (let lane = -2; lane <= 2; lane++) {
     const ly = lane * Math.max(7, sc * 0.34);
@@ -4143,10 +4549,10 @@ function drawAirflowOverlay(ctx, f, craft, wToSX, aToSY, sc, tAnim) {
 
   if (f.stalled) {
     ctx.save();
-    ctx.fillStyle = 'rgba(220, 38, 38, 0.92)';
-    ctx.beginPath(); ctx.roundRect(sx - 26, sy - 46, 52, 16, 4); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '900 10px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText('STALL!', sx, sy - 34.5);
+    ctx.fillStyle = '#D42A1E';
+    ctx.beginPath(); ctx.roundRect(sx - 24, sy - 46, 48, 16, 2); ctx.fill();
+    ctx.fillStyle = '#FAF8F4'; ctx.font = '600 9.5px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('STALL', sx, sy - 35);
     ctx.restore();
   }
 }
@@ -4163,10 +4569,11 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
   const bx = (x) => x * sc;
   const bz = (z) => z * sc;
 
-  const loadColor = tintColor || (f.wing_broken ? '#ef4444'
-    : f.load_ratio > 0.85 ? '#ef4444'
-    : f.load_ratio > 0.55 ? '#f59e0b'
-    : craft.livery || '#facc15');
+  const baseLivery = CRAFT_EDITORIAL_LIVERY[craft.id] || craft.livery || '#DF9F1F';
+  const loadColor = tintColor || (f.wing_broken ? '#D42A1E'
+    : f.load_ratio > 0.85 ? '#D42A1E'
+    : f.load_ratio > 0.55 ? '#A8620A'
+    : baseLivery);
 
   const style = craft.visual_style || 'glider';
 
@@ -4177,7 +4584,7 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
     const xr = xf - craft.wheelbase;
     const zg = craft.gear_height;
     const rw = Math.max(3, craft.wheel_radius * sc);
-    ctx.strokeStyle = tintColor || '#94a3b8';
+    ctx.strokeStyle = tintColor || '#4A5260';
     ctx.lineWidth = Math.max(1.8, sc * 0.08);
     // Struts
     ctx.beginPath();
@@ -4187,7 +4594,7 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
     ctx.stroke();
 
     if (craft.gear_mode === 'skids') {
-      ctx.strokeStyle = tintColor || '#d97706';
+      ctx.strokeStyle = tintColor || '#8B5A2B';
       ctx.lineWidth = Math.max(2.6, sc * 0.11);
       ctx.beginPath();
       ctx.moveTo(bx(xr - 0.15), bz(zg));
@@ -4195,7 +4602,7 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
       ctx.lineTo(bx(xf + 0.42), bz(zg - 0.18));
       ctx.stroke();
     } else {
-      ctx.fillStyle = '#0f172a'; ctx.strokeStyle = tintColor || '#e2e8f0'; ctx.lineWidth = 1.5;
+      ctx.fillStyle = '#14181F'; ctx.strokeStyle = tintColor || '#FAF8F4'; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.arc(bx(xf), bz(zg - craft.wheel_radius), rw, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(bx(xr), bz(zg - craft.wheel_radius), rw, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
@@ -4203,66 +4610,57 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
 
   // 2. Fuselage / Body & Tail Boom
   if (style === 'couch') {
-    // Iconic Novelty Flying Couch!
-    ctx.fillStyle = tintColor || '#dc2626';
-    ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.5;
-    // Couch base & backrest
-    ctx.beginPath(); ctx.roundRect(bx(-1.15), bz(-0.25), bx(2.2), bz(0.65), 4); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = tintColor || '#ef4444';
-    ctx.beginPath(); ctx.roundRect(bx(-1.2), bz(-0.85), bx(0.52), bz(0.85), 5); ctx.fill(); ctx.stroke();
-    // Armrest
-    ctx.fillStyle = tintColor || '#b91c1c';
-    ctx.beginPath(); ctx.roundRect(bx(0.55), bz(-0.48), bx(0.52), bz(0.45), 4); ctx.fill(); ctx.stroke();
-    // Tail boom
+    ctx.fillStyle = tintColor || '#A83A24';
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(bx(-1.15), bz(-0.25), bx(2.2), bz(0.65), 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = tintColor || '#C4482D';
+    ctx.beginPath(); ctx.roundRect(bx(-1.2), bz(-0.85), bx(0.52), bz(0.85), 3); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = tintColor || '#8E2F1B';
+    ctx.beginPath(); ctx.roundRect(bx(0.55), bz(-0.48), bx(0.52), bz(0.45), 3); ctx.fill(); ctx.stroke();
     if (craft.S_t > 0.05) {
-      ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#4A5260'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(bx(-1.1), bz(-0.2)); ctx.lineTo(bx(craft.tail_x_ac), bz(craft.tail_z_ac)); ctx.stroke();
     }
   } else if (style === 'flying_wing' || style === 'rogallo') {
-    // Minimal pod / keel
-    ctx.strokeStyle = tintColor || '#cbd5e1'; ctx.lineWidth = Math.max(2, sc * 0.08);
+    ctx.strokeStyle = tintColor || '#2B3442'; ctx.lineWidth = Math.max(2, sc * 0.08);
     ctx.beginPath(); ctx.moveTo(bx(craft.hull_nose_x_b * 0.8), bz(0.05)); ctx.lineTo(bx(craft.hull_tail_x_b * 0.7), bz(0.02)); ctx.stroke();
     if (craft.fuselage_archetype === 'streamlined_pod') {
-      ctx.fillStyle = tintColor || '#1e293b';
-      ctx.strokeStyle = loadColor; ctx.lineWidth = 1.4;
+      ctx.fillStyle = tintColor || '#2B3442';
+      ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.3;
       ctx.beginPath(); ctx.ellipse(bx(0.1), bz(0.06), bx(1.05), bz(0.24), 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     if (style === 'rogallo') {
-      // Kingpost & A-frame control bar + flying wires
-      ctx.strokeStyle = tintColor || '#e2e8f0'; ctx.lineWidth = 1.6;
+      ctx.strokeStyle = tintColor || '#14181F'; ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(bx(0.25), bz(-0.55)); ctx.lineTo(bx(0.25), bz(-1.35)); // kingpost
-      ctx.moveTo(bx(0.25), bz(-0.55)); ctx.lineTo(bx(0.35), bz(0.35));  // control bar
+      ctx.moveTo(bx(0.25), bz(-0.55)); ctx.lineTo(bx(0.25), bz(-1.35));
+      ctx.moveTo(bx(0.25), bz(-0.55)); ctx.lineTo(bx(0.35), bz(0.35));
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(226,232,240,0.5)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(20, 24, 31, 0.45)'; ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(bx(0.25), bz(-1.35)); ctx.lineTo(bx(1.25), bz(-0.45));
       ctx.moveTo(bx(0.25), bz(-1.35)); ctx.lineTo(bx(-1.1), bz(-0.35));
       ctx.stroke();
     }
   } else {
-    // Glider / Biplane / Tandem fuselage & boom
-    ctx.strokeStyle = tintColor || '#cbd5e1';
+    ctx.strokeStyle = tintColor || '#2B3442';
     ctx.lineWidth = Math.max(2.2, sc * 0.11);
     const tailEnd = craft.S_t > 0.05 ? craft.tail_x_ac : (craft.is_tandem ? craft.wing_x_root_c4 + craft.biplane_stagger : -2.2);
     ctx.beginPath(); ctx.moveTo(bx(1.1), bz(0.05)); ctx.lineTo(bx(tailEnd), bz(craft.tail_z_ac * 0.4)); ctx.stroke();
-    // Forward pod/truss
-    ctx.fillStyle = tintColor || (style === 'biplane' ? '#7f1d1d' : '#1e293b');
-    ctx.strokeStyle = loadColor; ctx.lineWidth = 1.5;
+    ctx.fillStyle = tintColor || (style === 'biplane' ? '#7D1E17' : '#2B3442');
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.ellipse(bx(0.22), bz(0.10), bx(1.05), bz(0.28), 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
   }
 
-  // 3. Pilot Silhouette (distinct per posture!)
+  // 3. Pilot Silhouette
   drawPilotFigure(ctx, craft.pilot_posture, bx, bz, sc, tintColor);
 
   // 4. Tail Surfaces (if present)
   if (craft.S_t > 0.05 && craft.tail_type !== 'none') {
     const tx = bx(craft.tail_x_ac), tz = bz(craft.tail_z_ac);
-    // Vertical fin
     ctx.fillStyle = tintColor || loadColor;
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(tx + bx(0.35), bz(0.0));
     ctx.lineTo(tx - bx(0.18), tz - bz(0.55));
@@ -4270,35 +4668,32 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
     ctx.lineTo(tx - bx(0.38), bz(0.05));
     ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // Horizontal stabilizer + elevator deflection
     ctx.save();
     ctx.translate(tx, tz);
     ctx.rotate(-craft.tail_incidence_deg * DEG);
-    ctx.fillStyle = tintColor || '#f8fafc';
-    ctx.beginPath(); ctx.roundRect(-bx(0.35), -3, bx(0.68), 6, 3); ctx.fill(); ctx.stroke();
-    // Elevator tab
+    ctx.fillStyle = tintColor || '#FAF8F4';
+    ctx.beginPath(); ctx.roundRect(-bx(0.35), -3, bx(0.68), 6, 2); ctx.fill(); ctx.stroke();
     const elAngle = f.u_pitch * 0.45;
     ctx.translate(-bx(0.35), 0);
     ctx.rotate(-elAngle);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = '#1C4B82';
     ctx.fillRect(-bx(0.24), -2, bx(0.24), 4);
     ctx.restore();
   }
 
-  // 5. Main Wing (with realistic airfoil silhouette, articulated flex & mid-air spar snap!)
+  // 5. Main Wing (with realistic airfoil silhouette, articulated flex & mid-air spar snap)
   const wRootX = craft.wing_x_root_c4 - craft.x_cg_S;
   const wRootZ = craft.wing_z_root - craft.z_cg_S;
   const flexVisual = clamp(f.flex_rad * 2.2, -0.35, 0.45);
   const snapBend = f.wing_broken ? f.fold_dir * f.gamma_fold * 0.95 : 0.0;
 
-  // Far-side / swept wing silhouette (gives crisp 2.5D depth, flex, and dramatic spar-snap fold!)
   const sweepBackX = -(craft.span * 0.35) * Math.tan(craft.sweep_deg * DEG);
   const tipLiftZ = -(craft.span * 0.22) * Math.sin(craft.dihedral_deg * DEG + flexVisual + snapBend);
   if (style === 'flying_wing' || style === 'rogallo' || Math.abs(flexVisual + snapBend) > 0.06 || craft.winglet_height_m > 0.1) {
     ctx.save();
     ctx.fillStyle = tintColor || loadColor;
-    ctx.globalAlpha = alphaOverride * 0.72;
-    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2;
+    ctx.globalAlpha = alphaOverride * 0.78;
+    ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.2;
     ctx.beginPath();
     ctx.moveTo(bx(wRootX + craft.root_chord * 0.25), bz(wRootZ));
     ctx.lineTo(bx(wRootX + sweepBackX + craft.tip_chord * 0.25), bz(wRootZ + tipLiftZ));
@@ -4307,11 +4702,10 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
     ctx.closePath();
     ctx.fill(); ctx.stroke();
 
-    // Wingtip Winglet (e.g., Chicken Whisperers!)
     if (craft.winglet_height_m > 0.1) {
       const wxT = bx(wRootX + sweepBackX), wzT = bz(wRootZ + tipLiftZ);
       const wh = craft.winglet_height_m * sc * 0.85;
-      ctx.fillStyle = tintColor || '#ef4444';
+      ctx.fillStyle = tintColor || '#D42A1E';
       ctx.beginPath();
       ctx.moveTo(wxT + bx(craft.tip_chord * 0.22), wzT);
       ctx.lineTo(wxT - bx(craft.tip_chord * 0.25), wzT - wh);
@@ -4329,7 +4723,7 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
   if (craft.is_biplane) {
     const ux = wRootX + craft.biplane_stagger;
     const uz = wRootZ - craft.biplane_gap;
-    ctx.strokeStyle = tintColor || '#cbd5e1'; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = tintColor || '#4A5260'; ctx.lineWidth = 1.6;
     ctx.beginPath();
     ctx.moveTo(bx(wRootX + 0.15), bz(wRootZ)); ctx.lineTo(bx(ux + 0.15), bz(uz));
     ctx.moveTo(bx(wRootX - 0.35), bz(wRootZ)); ctx.lineTo(bx(ux - 0.35), bz(uz));
@@ -4344,9 +4738,9 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
     drawAirfoilProfile(ctx, bx(rx2), bz(rz2), craft.biplane_chord2 * sc, (craft.incidence_deg + craft.biplane_decalage_deg) * DEG, craft.airfoil_id, loadColor, f.u_pitch, true);
   }
 
-  // Spar Snap Visual Fracture Flash
+  // Spar Snap Visual Fracture Mark
   if (f.wing_broken && !tintColor) {
-    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#D42A1E'; ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(bx(wRootX) - 6, bz(wRootZ) - 10);
     ctx.lineTo(bx(wRootX) + 3, bz(wRootZ) - 2);
@@ -4358,10 +4752,10 @@ function drawCraft(ctx, f, craft, wToSX, aToSY, sc, alphaOverride = 1.0, tintCol
 
   if (f.wing_broken && !tintColor && !f.splashed) {
     ctx.save();
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.94)';
-    ctx.beginPath(); ctx.roundRect(sx - 38, sy - 64, 76, 17, 4); ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.font = '900 10px ui-monospace, monospace'; ctx.textAlign = 'center';
-    ctx.fillText('⚡ SPAR SNAP!', sx, sy - 52);
+    ctx.fillStyle = '#D42A1E';
+    ctx.beginPath(); ctx.roundRect(sx - 35, sy - 64, 70, 17, 2); ctx.fill();
+    ctx.fillStyle = '#FAF8F4'; ctx.font = '600 9.5px "IBM Plex Mono", ui-monospace, monospace'; ctx.textAlign = 'center';
+    ctx.fillText('SPAR SNAP', sx, sy - 52);
     ctx.restore();
   }
 }
@@ -4379,13 +4773,11 @@ function drawAirfoilProfile(ctx, x, y, chordPx, incRad, afId, color, uPitch, has
   const reflex = (af.reflex || 0) * c * 1.5;
 
   ctx.fillStyle = color;
-  ctx.strokeStyle = '#0f172a';
+  ctx.strokeStyle = '#14181F';
   ctx.lineWidth = 1.4;
   ctx.beginPath();
   ctx.moveTo(le, 0);
-  // Upper surface (from LE to TE)
   ctx.bezierCurveTo(le - c * 0.15, -th * 0.85 - camb, te + c * 0.35, -th * 0.55 - camb + reflex, te, -reflex * 0.5);
-  // Lower surface (from TE back to LE)
   ctx.bezierCurveTo(te + c * 0.35, th * 0.22 - camb * 0.5 + reflex, le - c * 0.15, th * 0.45, le, 0);
   ctx.closePath();
   ctx.fill();
@@ -4394,36 +4786,40 @@ function drawAirfoilProfile(ctx, x, y, chordPx, incRad, afId, color, uPitch, has
   if (hasElevon) {
     ctx.translate(te + c * 0.15, 0);
     ctx.rotate(-uPitch * 0.35);
-    ctx.fillStyle = '#38bdf8';
+    ctx.fillStyle = '#1C4B82';
     ctx.fillRect(-c * 0.18, -1.8, c * 0.18, 3.6);
   }
   ctx.restore();
 }
 
 function drawPilotFigure(ctx, posture, bx, bz, sc, tint) {
-  const colSuit = tint || '#0f172a';
-  const colHelm = tint || '#f8fafc';
+  const colSuit = tint || '#14181F';
+  const colHelm = tint || '#FAF8F4';
+  const colRim = tint || '#14181F';
   ctx.save();
   ctx.strokeStyle = colSuit;
   ctx.lineWidth = Math.max(2.5, sc * 0.12);
   ctx.lineCap = 'round';
   if (posture === 'prone') {
     ctx.beginPath(); ctx.moveTo(bx(-0.45), bz(0.08)); ctx.lineTo(bx(0.45), bz(0.02)); ctx.stroke();
-    ctx.fillStyle = colHelm; ctx.beginPath(); ctx.arc(bx(0.56), bz(-0.02), Math.max(3, sc * 0.14), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = colHelm; ctx.strokeStyle = colRim; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx(0.56), bz(-0.02), Math.max(3, sc * 0.14), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else if (posture === 'crouched') {
     ctx.beginPath();
     ctx.moveTo(bx(-0.22), bz(0.35)); ctx.lineTo(bx(0.05), bz(0.02)); ctx.lineTo(bx(0.34), bz(-0.18));
     ctx.stroke();
-    ctx.fillStyle = colHelm; ctx.beginPath(); ctx.arc(bx(0.42), bz(-0.28), Math.max(3.2, sc * 0.14), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = colHelm; ctx.strokeStyle = colRim; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx(0.42), bz(-0.28), Math.max(3.2, sc * 0.14), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else if (posture === 'standing') {
     ctx.beginPath(); ctx.moveTo(bx(0.05), bz(0.28)); ctx.lineTo(bx(0.05), bz(-0.85)); ctx.stroke();
-    ctx.fillStyle = colHelm; ctx.beginPath(); ctx.arc(bx(0.07), bz(-1.02), Math.max(3.2, sc * 0.14), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = colHelm; ctx.strokeStyle = colRim; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx(0.07), bz(-1.02), Math.max(3.2, sc * 0.14), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   } else {
-    // seated
     ctx.beginPath();
     ctx.moveTo(bx(0.32), bz(0.22)); ctx.lineTo(bx(0.0), bz(0.18)); ctx.lineTo(bx(-0.08), bz(-0.45));
     ctx.stroke();
-    ctx.fillStyle = colHelm; ctx.beginPath(); ctx.arc(bx(-0.05), bz(-0.62), Math.max(3.2, sc * 0.14), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = colHelm; ctx.strokeStyle = colRim; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx(-0.05), bz(-0.62), Math.max(3.2, sc * 0.14), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 }
@@ -4439,38 +4835,38 @@ function drawStabilityMarkers(ctx, f, craft, metrics, wToSX, aToSY, sc) {
 
   ctx.save();
   // Stability bar connecting CG to NP
-  ctx.strokeStyle = metrics.sm >= 0 ? '#22c55e' : '#ef4444';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = metrics.sm >= 0 ? '#1B6B44' : '#D42A1E';
+  ctx.lineWidth = 2.6;
   ctx.beginPath(); ctx.moveTo(cgX, cgY); ctx.lineTo(npX, npY); ctx.stroke();
 
-  // Wing AC diamond
-  ctx.fillStyle = '#06b6d4';
-  ctx.beginPath(); ctx.moveTo(acX, acY - 5); ctx.lineTo(acX + 5, acY); ctx.lineTo(acX, acY + 5); ctx.lineTo(acX - 5, acY); ctx.closePath(); ctx.fill();
+  // Wing AC Cobalt diamond
+  ctx.fillStyle = '#1C4B82'; ctx.strokeStyle = '#FAF8F4'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(acX, acY - 5); ctx.lineTo(acX + 5, acY); ctx.lineTo(acX, acY + 5); ctx.lineTo(acX - 5, acY); ctx.closePath(); ctx.fill(); ctx.stroke();
 
   const drawTag = (text, x, y, fg, borderCol) => {
-    ctx.font = '800 9.5px ui-monospace, monospace';
+    ctx.font = '600 9.5px "IBM Plex Mono", ui-monospace, monospace';
     const tw = ctx.measureText(text).width;
     const pw = tw + 10, ph = 15;
-    ctx.fillStyle = 'rgba(9, 15, 28, 0.86)';
+    ctx.fillStyle = 'rgba(250, 248, 244, 0.95)';
     ctx.strokeStyle = borderCol;
     ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.roundRect(x, y - ph + 3, pw, ph, 4); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(x, y - ph + 3, pw, ph, 2); ctx.fill(); ctx.stroke();
     ctx.fillStyle = fg;
     ctx.fillText(text, x + 5, y);
   };
 
-  // Neutral Point violet circle
-  ctx.fillStyle = '#a855f7'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(npX, npY, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  drawTag('NP', npX - 30, npY - 11, '#e9d5ff', 'rgba(168, 85, 247, 0.75)');
+  // Neutral Point Cobalt circle
+  ctx.fillStyle = '#1C4B82'; ctx.strokeStyle = '#FAF8F4'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(npX, npY, 5.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  drawTag('NP', npX - 30, npY - 12, '#1C4B82', '#1C4B82');
 
-  // CG classic black/yellow quadrant target
-  ctx.beginPath(); ctx.arc(cgX, cgY, 6.5, 0, Math.PI * 2); ctx.fillStyle = '#facc15'; ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cgX, cgY); ctx.arc(cgX, cgY, 6.5, 0, Math.PI / 2); ctx.fillStyle = '#0f172a'; ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cgX, cgY); ctx.arc(cgX, cgY, 6.5, Math.PI, Math.PI * 1.5); ctx.fillStyle = '#0f172a'; ctx.fill();
-  ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cgX, cgY, 6.5, 0, Math.PI * 2); ctx.stroke();
+  // CG classic aeronautical black/ivory quadrant target
+  ctx.beginPath(); ctx.arc(cgX, cgY, 6.2, 0, Math.PI * 2); ctx.fillStyle = '#FAF8F4'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cgX, cgY); ctx.arc(cgX, cgY, 6.2, 0, Math.PI / 2); ctx.fillStyle = '#14181F'; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cgX, cgY); ctx.arc(cgX, cgY, 6.2, Math.PI, Math.PI * 1.5); ctx.fillStyle = '#14181F'; ctx.fill();
+  ctx.strokeStyle = '#14181F'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cgX, cgY, 6.2, 0, Math.PI * 2); ctx.stroke();
   const smStr = `${metrics.sm >= 0 ? '+' : ''}${(metrics.sm * 100).toFixed(1)}%`;
-  drawTag(`CG (${smStr})`, cgX + 10, cgY - 11, '#fde047', 'rgba(250, 204, 21, 0.75)');
+  drawTag(`CG (${smStr})`, cgX + 12, cgY + 20, '#14181F', '#14181F');
   ctx.restore();
 }
 
@@ -4484,23 +4880,46 @@ function drawForceVectors(ctx, f, wToSX, aToSY) {
     const ux = fx / mag, uz = fz / mag;
     const ex = sx + ux * len, ey = sy + uz * len;
     ctx.save();
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.6;
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.4;
     ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke();
     const ang = Math.atan2(ey - sy, ex - sx);
     ctx.beginPath();
     ctx.moveTo(ex, ey);
-    ctx.lineTo(ex - 9 * Math.cos(ang - 0.42), ey - 9 * Math.sin(ang - 0.42));
-    ctx.lineTo(ex - 9 * Math.cos(ang + 0.42), ey - 9 * Math.sin(ang + 0.42));
+    ctx.lineTo(ex - 8.5 * Math.cos(ang - 0.42), ey - 8.5 * Math.sin(ang - 0.42));
+    ctx.lineTo(ex - 8.5 * Math.cos(ang + 0.42), ey - 8.5 * Math.sin(ang + 0.42));
     ctx.closePath(); ctx.fill();
-    ctx.font = '800 10px ui-monospace, monospace';
-    ctx.fillText(`${label} ${Math.round(mag)}N`, ex + 5, ey - 3);
+
+    // Crisp parchment micro-tag placed outward along arrow direction to avoid overlaps
+    const txt = `${label} ${Math.round(mag)}N`;
+    ctx.font = '600 9.5px "IBM Plex Mono", ui-monospace, monospace';
+    const tw = ctx.measureText(txt).width;
+    let lx = ex + 6;
+    let ly = ey - 3;
+    if (ux < -0.3) {
+      lx = ex - tw - 8;
+      ly = ey + 3;
+    } else if (uz > 0.65) {
+      lx = ex - tw * 0.5;
+      ly = ey + 13;
+    } else if (uz < -0.65) {
+      lx = ex + 7;
+      ly = ey + 3;
+    } else {
+      lx = ex + 7;
+      ly = ey + 3;
+    }
+    ctx.fillStyle = 'rgba(250, 248, 244, 0.92)';
+    ctx.strokeStyle = color; ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.roundRect(lx - 3, ly - 10, tw + 6, 13, 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillText(txt, lx, ly);
     ctx.restore();
   };
 
-  drawArrow(0, f.W_N, '#facc15', 'W');
-  drawArrow(f.Lx_W, f.Lz_W, '#06b6d4', 'L');
-  drawArrow(f.Dx_W, f.Dz_W, '#f97316', 'D');
-  drawArrow(f.Fx_push, f.Fz_push, '#22c55e', 'Push');
+  drawArrow(0, f.W_N, '#14181F', 'W');
+  drawArrow(f.Lx_W, f.Lz_W, '#1C4B82', 'L');
+  drawArrow(f.Dx_W, f.Dz_W, '#A8620A', 'D');
+  drawArrow(f.Fx_push, f.Fz_push, '#D42A1E', 'Push');
 }
 
 // =============================================================================
@@ -4526,25 +4945,32 @@ function renderMiniCharts() {
   const maxX = Math.max(25.0, frames[frames.length - 1].X + 4);
   const minX = frames[0].X;
 
-  // 1. Altitude vs Distance
+  const drawPlayhead = (c, x, y, col = '#14181F') => {
+    c.fillStyle = '#FAF8F4';
+    c.strokeStyle = col;
+    c.lineWidth = 2;
+    c.beginPath(); c.arc(x, y, 3.2, 0, Math.PI * 2); c.fill(); c.stroke();
+  };
+
+  // 1. Altitude vs Distance (NACA Strip Chart)
   drawChart('alt', (c, w, h) => {
     const maxAlt = Math.max(11, appState.env.H_ramp + 3.5);
     const px = (x) => ((x - minX) / Math.max(maxX - minX, 1)) * (w - 8) + 4;
     const py = (a) => h - 6 - (clamp(a, 0, maxAlt) / maxAlt) * (h - 12);
 
-    // Ground effect cushion band
+    // Pine ground-effect cushion band
     const geH = Math.min(maxAlt, appState.craft.span * 0.4);
-    c.fillStyle = 'rgba(6,182,212,0.12)';
+    c.fillStyle = 'rgba(27, 107, 68, 0.11)';
     c.fillRect(px(0), py(geH), w - px(0), py(0) - py(geH));
 
-    // Lip vertical line
-    c.strokeStyle = 'rgba(255,255,255,0.18)'; c.setLineDash([3, 3]);
+    // Ramp lip datum vertical rule
+    c.strokeStyle = '#B5AEA0'; c.lineWidth = 1; c.setLineDash([3, 3]);
     c.beginPath(); c.moveTo(px(0), 2); c.lineTo(px(0), h - 4); c.stroke(); c.setLineDash([]);
 
     // Ghost curves
     if (appState.overlays.ghosts) {
       for (const g of appState.ghosts) {
-        c.strokeStyle = g.color; c.globalAlpha = 0.45; c.lineWidth = 1.2;
+        c.strokeStyle = g.color; c.globalAlpha = 0.42; c.lineWidth = 1.2;
         c.beginPath();
         for (let i = 0; i < g.frames.length; i += 2) {
           const x = px(g.frames[i].X), y = py(g.frames[i].alt);
@@ -4554,17 +4980,21 @@ function renderMiniCharts() {
       }
     }
 
-    // Active curve
-    c.strokeStyle = '#38bdf8'; c.lineWidth = 2;
+    // Cobalt altitude curve + delicate tint fill
     c.beginPath();
     for (let i = 0; i < frames.length; i++) {
       const x = px(frames[i].X), y = py(frames[i].alt);
       if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
     }
+    c.strokeStyle = '#1C4B82'; c.lineWidth = 1.9;
     c.stroke();
+    c.lineTo(px(frames[frames.length - 1].X), h - 5);
+    c.lineTo(px(frames[0].X), h - 5);
+    c.closePath();
+    c.fillStyle = 'rgba(28, 75, 130, 0.07)';
+    c.fill();
 
-    // Playhead dot
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(px(cur.X), py(cur.alt), 3.5, 0, Math.PI * 2); c.fill();
+    drawPlayhead(c, px(cur.X), py(cur.alt), '#1C4B82');
     document.getElementById('chAltVal').textContent = fmtDist(cur.alt);
   });
 
@@ -4574,13 +5004,13 @@ function renderMiniCharts() {
     const px = (t) => (t / maxT) * (w - 8) + 4;
     const py = (v) => h - 6 - (clamp(v, 0, maxV) / maxV) * (h - 12);
 
-    // V_stall dashed line
+    // Signal Red dashed V_stall limit
     const vst = cur.v_stall || 7.5;
-    c.strokeStyle = 'rgba(239,68,68,0.65)'; c.setLineDash([4, 3]); c.lineWidth = 1.2;
+    c.strokeStyle = 'rgba(212, 42, 30, 0.78)'; c.setLineDash([4, 3]); c.lineWidth = 1.2;
     c.beginPath(); c.moveTo(4, py(vst)); c.lineTo(w - 4, py(vst)); c.stroke(); c.setLineDash([]);
 
-    // Ground speed (dim)
-    c.strokeStyle = 'rgba(148,163,184,0.5)'; c.lineWidth = 1.2;
+    // Ground speed (muted ink-3)
+    c.strokeStyle = 'rgba(122, 130, 143, 0.65)'; c.lineWidth = 1.2;
     c.beginPath();
     for (let i = 0; i < frames.length; i++) {
       const x = px(frames[i].t), y = py(frames[i].V_ground);
@@ -4588,8 +5018,8 @@ function renderMiniCharts() {
     }
     c.stroke();
 
-    // Airspeed (bright)
-    c.strokeStyle = '#22c55e'; c.lineWidth = 2;
+    // Airspeed (Cobalt primary trace)
+    c.strokeStyle = '#1C4B82'; c.lineWidth = 1.9;
     c.beginPath();
     for (let i = 0; i < frames.length; i++) {
       const x = px(frames[i].t), y = py(frames[i].Va);
@@ -4597,7 +5027,7 @@ function renderMiniCharts() {
     }
     c.stroke();
 
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(px(cur.t), py(cur.Va), 3.5, 0, Math.PI * 2); c.fill();
+    drawPlayhead(c, px(cur.t), py(cur.Va), cur.Va < vst ? '#D42A1E' : '#1C4B82');
     document.getElementById('chSpdVal').textContent = fmtSpeed(cur.Va);
   });
 
@@ -4607,14 +5037,15 @@ function renderMiniCharts() {
     const px = (t) => (t / maxT) * (w - 8) + 4;
     const py = (a) => h - 6 - ((clamp(a, minA, maxA) - minA) / (maxA - minA)) * (h - 12);
 
-    // Stall danger zone
+    // Signal Red stall danger band & dashed limit
     const ast = cur.stall_aoa_deg || 17;
-    c.fillStyle = 'rgba(239,68,68,0.18)';
+    c.fillStyle = 'rgba(212, 42, 30, 0.09)';
     c.fillRect(4, 2, w - 8, Math.max(0, py(ast) - 2));
-    c.strokeStyle = 'rgba(239,68,68,0.75)'; c.setLineDash([4, 3]); c.lineWidth = 1.2;
+    c.strokeStyle = 'rgba(212, 42, 30, 0.80)'; c.setLineDash([4, 3]); c.lineWidth = 1.2;
     c.beginPath(); c.moveTo(4, py(ast)); c.lineTo(w - 4, py(ast)); c.stroke(); c.setLineDash([]);
 
-    c.strokeStyle = '#facc15'; c.lineWidth = 2;
+    // Ochre AoA trace
+    c.strokeStyle = '#A8620A'; c.lineWidth = 1.9;
     c.beginPath();
     for (let i = 0; i < frames.length; i++) {
       const x = px(frames[i].t), y = py(frames[i].wing_aoa_deg);
@@ -4622,7 +5053,7 @@ function renderMiniCharts() {
     }
     c.stroke();
 
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(px(cur.t), py(cur.wing_aoa_deg), 3.5, 0, Math.PI * 2); c.fill();
+    drawPlayhead(c, px(cur.t), py(cur.wing_aoa_deg), cur.stalled ? '#D42A1E' : '#A8620A');
     document.getElementById('chAoaVal').textContent = `${cur.wing_aoa_deg.toFixed(1)}°`;
   });
 
@@ -4632,13 +5063,14 @@ function renderMiniCharts() {
     const px = (t) => (t / maxT) * (w - 8) + 4;
     const py = (l) => h - 6 - (clamp(l, 0, maxL) / maxL) * (h - 12);
 
-    // 100% failure ceiling
-    c.fillStyle = 'rgba(239,68,68,0.18)';
+    // 100% failure ceiling in Signal Red
+    c.fillStyle = 'rgba(212, 42, 30, 0.10)';
     c.fillRect(4, 2, w - 8, Math.max(0, py(1.0) - 2));
-    c.strokeStyle = '#ef4444'; c.lineWidth = 1.3; c.setLineDash([4, 3]);
+    c.strokeStyle = '#D42A1E'; c.lineWidth = 1.2; c.setLineDash([4, 3]);
     c.beginPath(); c.moveTo(4, py(1.0)); c.lineTo(w - 4, py(1.0)); c.stroke(); c.setLineDash([]);
 
-    c.strokeStyle = '#a855f7'; c.lineWidth = 2;
+    // Carbon Ink wing-load curve
+    c.strokeStyle = '#14181F'; c.lineWidth = 1.9;
     c.beginPath();
     for (let i = 0; i < frames.length; i++) {
       const x = px(frames[i].t), y = py(frames[i].load_ratio);
@@ -4646,7 +5078,7 @@ function renderMiniCharts() {
     }
     c.stroke();
 
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(px(cur.t), py(cur.load_ratio), 3.5, 0, Math.PI * 2); c.fill();
+    drawPlayhead(c, px(cur.t), py(cur.load_ratio), cur.load_ratio >= 1.0 ? '#D42A1E' : '#14181F');
     document.getElementById('chLoadVal').textContent = `${Math.round(cur.load_ratio * 100)}%`;
   });
 }
@@ -4664,8 +5096,23 @@ function drawChart(key, fn) {
   }
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.fillStyle = '#0b1221';
+
+  // Crisp warm archival chart paper + NACA hairline grid
+  c.fillStyle = '#FAF8F4';
   c.fillRect(0, 0, w, h);
+  c.strokeStyle = '#E2DDD2';
+  c.lineWidth = 1;
+  c.beginPath();
+  for (let i = 1; i <= 3; i++) {
+    const gy = Math.round((h * i) / 4) + 0.5;
+    c.moveTo(0, gy); c.lineTo(w, gy);
+  }
+  for (let j = 1; j <= 4; j++) {
+    const gx = Math.round((w * j) / 5) + 0.5;
+    c.moveTo(gx, 0); c.lineTo(gx, h);
+  }
+  c.stroke();
+
   fn(c, w, h);
 }
 
@@ -4704,7 +5151,7 @@ function updateLiveHUD() {
   const loadPct = Math.round(f.load_ratio * 100);
   const hudLoad = document.getElementById('hudLoad');
   hudLoad.textContent = `${loadPct}%`;
-  hudLoad.style.color = loadPct >= 100 ? '#ef4444' : (loadPct >= 70 ? '#fbbf24' : '#f8fafc');
+  hudLoad.style.color = loadPct >= 100 ? '#D42A1E' : (loadPct >= 70 ? '#A8620A' : '#14181F');
 
   // Keep compact mobile 1-row scoreboard live during flight
   const mobDist = document.getElementById('mobKpiDist');
@@ -4761,13 +5208,13 @@ function updateKPICards(res) {
   document.getElementById('kpiVlipText').textContent = `${res.lip_airspeed_ms.toFixed(1)} / ${res.v_stall_est_ms.toFixed(1)} m/s`;
   const vBar = document.getElementById('kpiVlipBar');
   vBar.style.width = `${clamp(vRatio * 62, 5, 100)}%`;
-  vBar.style.background = vRatio >= 1.12 ? 'var(--green)' : (vRatio >= 0.96 ? 'var(--amber)' : 'var(--red)');
+  vBar.style.background = vRatio >= 1.12 ? 'var(--pine)' : (vRatio >= 0.96 ? 'var(--ochre)' : 'var(--red)');
 
   const lPct = Math.round(res.peak_load_ratio * 100);
   document.getElementById('kpiLoadText').textContent = `${lPct}% (${Math.round(res.peak_root_moment_Nm)}/${Math.round(res.m_ult_Nm)} Nm)`;
   const lBar = document.getElementById('kpiLoadBar');
   lBar.style.width = `${clamp(lPct, 2, 100)}%`;
-  lBar.style.background = lPct >= 100 ? 'var(--red)' : (lPct >= 70 ? 'var(--amber)' : 'var(--accent)');
+  lBar.style.background = lPct >= 100 ? 'var(--red)' : (lPct >= 70 ? 'var(--ochre)' : 'var(--cobalt)');
 
   // Sync compact 1-row mobile scoreboard
   const mobDist = document.getElementById('mobKpiDist');
@@ -4808,7 +5255,7 @@ function updateForensicsCard(res) {
   for (const fix of diag.fixes) {
     const btn = document.createElement('button');
     btn.className = 'fix-btn';
-    btn.textContent = `⚡ ${fix.label}`;
+    btn.innerHTML = `${SVG_FIX_ARROW}<span>${fix.label}</span>`;
     btn.onclick = () => {
       const pmWrap = { mode: appState.pilotMode };
       fix.apply(appState.craft, appState.crew, appState.env, pmWrap);
@@ -4827,10 +5274,10 @@ function renderScrubberEvents(res) {
   box.innerHTML = '';
   const totalT = Math.max(0.1, appState.frames[appState.frames.length - 1].t);
   const events = [
-    { t: res.lip_time_s, label: 'LIP', bg: 'rgba(56,189,248,0.28)', fg: '#7dd3fc' },
-    { t: res.first_stall_time_s, label: 'STALL', bg: 'rgba(245,158,11,0.32)', fg: '#fde047' },
-    { t: res.spar_break_time_s, label: 'SNAP!', bg: 'rgba(239,68,68,0.42)', fg: '#fca5a5' },
-    { t: res.splash_time_s, label: 'SPLASH', bg: 'rgba(34,197,94,0.3)', fg: '#86efac' }
+    { t: res.lip_time_s, label: 'LIP', bg: 'rgba(28, 75, 130, 0.12)', fg: '#1C4B82', bd: 'rgba(28, 75, 130, 0.35)' },
+    { t: res.first_stall_time_s, label: 'STALL', bg: 'rgba(168, 98, 10, 0.14)', fg: '#A8620A', bd: 'rgba(168, 98, 10, 0.38)' },
+    { t: res.spar_break_time_s, label: 'SNAP', bg: 'rgba(212, 42, 30, 0.14)', fg: '#D42A1E', bd: 'rgba(212, 42, 30, 0.45)' },
+    { t: res.splash_time_s, label: 'SPLASH', bg: 'rgba(27, 107, 68, 0.12)', fg: '#1B6B44', bd: 'rgba(27, 107, 68, 0.35)' }
   ]
     .filter(ev => ev.t !== null && ev.t !== undefined && ev.t > 0)
     .map(ev => Object.assign({}, ev, { pct: clamp((ev.t / totalT) * 100, 4, 96) }))
@@ -4852,9 +5299,10 @@ function renderScrubberEvents(res) {
       lastRow0Pct = ev.pct;
     }
     el.style.left = `${ev.pct}%`;
-    el.style.top = row === 1 ? '0px' : '11px';
+    el.style.top = row === 1 ? '0px' : '9px';
     el.style.background = ev.bg;
     el.style.color = ev.fg;
+    el.style.borderColor = ev.bd;
     el.textContent = ev.label;
     box.appendChild(el);
   }
@@ -4873,7 +5321,7 @@ function updateDerivedMetricsUI() {
 
   const smPct = metrics.sm * 100;
   const smEl = document.getElementById('smValText');
-  smEl.textContent = `${smPct >= 0 ? '+' : ''}${smPct.toFixed(1)}% MAC ${smPct < 3 ? '(Unstable!)' : (smPct > 30 ? '(Nose Heavy)' : '(Stable)')}`;
+  smEl.textContent = `${smPct >= 0 ? '+' : ''}${smPct.toFixed(1)}% MAC ${smPct < 3 ? '(Unstable)' : (smPct > 30 ? '(Nose Heavy)' : '(Stable)')}`;
   smEl.className = 'ctrl-val ' + (smPct < 3 ? 'bad' : (smPct < 7 || smPct > 30 ? 'warn' : 'good'));
 
   // Position CG marker relative to NP at 50%
@@ -4894,7 +5342,7 @@ function updateDerivedMetricsUI() {
     pTxt.textContent = 'SANDBOX · NO RULES';
   } else if (comp.isCompliant) {
     pill.className = 'compliance-pill legal';
-    pTxt.textContent = 'LEGAL · 28ft/400lb';
+    pTxt.textContent = 'LEGAL · 28FT/400LB';
   } else {
     pill.className = 'compliance-pill violation';
     pTxt.textContent = `RULE VIOLATION (${comp.violations})`;
@@ -4902,8 +5350,8 @@ function updateDerivedMetricsUI() {
   const list = document.getElementById('complianceList');
   list.innerHTML = comp.issues.map(it => `
     <div class="rule-row">
-      <span>${it.label} <small style="color:var(--text-2)">(${it.limit})</small></span>
-      <span class="${it.bad ? 'bad' : 'ok'}">${it.actual} ${it.bad ? '✕' : '✓'}</span>
+      <span>${it.label} <small>(${it.limit})</small></span>
+      <span class="${it.bad ? 'bad' : 'ok'}">${it.actual} · ${it.bad ? 'FAIL' : 'PASS'}</span>
     </div>
   `).join('');
 
@@ -4943,8 +5391,8 @@ function updatePreLaunchGauge(metrics) {
 
   const badge = document.getElementById('sgBadge');
   const fill = document.getElementById('sgBarFill');
-  if (margin >= 0.8) { badge.className = 'sg-badge fly'; badge.textContent = `+${margin.toFixed(1)} m/s FLYABLE`; fill.style.background = 'var(--green)'; }
-  else if (margin >= -0.4) { badge.className = 'sg-badge marg'; badge.textContent = `${margin >= 0 ? '+' : ''}${margin.toFixed(1)} m/s MARGINAL`; fill.style.background = 'var(--amber)'; }
+  if (margin >= 0.8) { badge.className = 'sg-badge fly'; badge.textContent = `+${margin.toFixed(1)} m/s FLYABLE`; fill.style.background = 'var(--pine)'; }
+  else if (margin >= -0.4) { badge.className = 'sg-badge marg'; badge.textContent = `${margin >= 0 ? '+' : ''}${margin.toFixed(1)} m/s MARGINAL`; fill.style.background = 'var(--ochre)'; }
   else { badge.className = 'sg-badge stall'; badge.textContent = `${margin.toFixed(1)} m/s STALL-EXIT`; fill.style.background = 'var(--red)'; }
 
   const maxBar = 15.0;
@@ -4960,7 +5408,7 @@ function drawAirfoilPreviewSVG(afId) {
   const reflex = (af.reflex || 0) * 150;
   const y0 = 23;
   const d = `M 8 ${y0} C 24 ${y0 - th * 1.1 - camb}, 75 ${y0 - th * 0.65 - camb + reflex}, 112 ${y0 - reflex * 0.6} C 75 ${y0 + th * 0.25 - camb * 0.4 + reflex}, 24 ${y0 + th * 0.55}, 8 ${y0} Z`;
-  svg.innerHTML = `<line x1="6" y1="${y0}" x2="114" y2="${y0}" stroke="#334155" stroke-dasharray="3 2" stroke-width="1"/><path d="${d}" fill="rgba(6,182,212,0.32)" stroke="#38bdf8" stroke-width="1.8"/>`;
+  svg.innerHTML = `<line x1="4" y1="${y0}" x2="116" y2="${y0}" stroke="#B5AEA0" stroke-dasharray="3 2" stroke-width="1"/><line x1="34" y1="6" x2="34" y2="34" stroke="#D6D0C4" stroke-width="0.9"/><path d="${d}" fill="rgba(28,75,130,0.16)" stroke="#1C4B82" stroke-width="1.6"/>`;
   document.getElementById('airfoilMeta').innerHTML = `<b>${af.short}</b> · C_Lmax ${af.cl_max_pos.toFixed(2)}<br>α_L0 ${af.alpha_L0_deg.toFixed(1)}° · C_m0 ${af.cm0 >= 0 ? '+' : ''}${af.cm0.toFixed(3)}`;
   document.getElementById('vAirfoilShort').textContent = af.short;
 }
@@ -5109,7 +5557,7 @@ function renderSweepHeatmap(hoverIdx = -1) {
   }
   const c = cv.getContext('2d');
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  c.fillStyle = '#0a1120';
+  c.fillStyle = '#FAF8F4';
   c.fillRect(0, 0, w, h);
 
   const padL = 48, padR = 8, padT = 14, padB = 34;
@@ -5117,8 +5565,11 @@ function renderSweepHeatmap(hoverIdx = -1) {
   sweepLayout = { w, h, padL, padR, padT, padB, gw, gh };
 
   if (!sr) {
-    c.fillStyle = '#64748b'; c.font = '600 11px system-ui'; c.textAlign = 'center';
-    c.fillText('Tap "Run Sweep" to map 100 flights', w / 2, h / 2);
+    // Faint drafting grid placeholder on archival surface
+    c.strokeStyle = '#E2DDD2'; c.lineWidth = 1;
+    c.strokeRect(padL + 0.5, padT + 0.5, gw - 1, gh - 1);
+    c.fillStyle = '#7A828F'; c.font = '500 10.5px "IBM Plex Mono", ui-monospace, monospace'; c.textAlign = 'center';
+    c.fillText('Click RUN SWEEP to map 100 flights', padL + gw / 2, padT + gh / 2 + 4);
     return;
   }
 
@@ -5147,48 +5598,57 @@ function renderSweepHeatmap(hoverIdx = -1) {
     c.fillStyle = viridisColor(norm);
     c.fillRect(x0 + 0.5, y0 + 0.5, cw - 1, ch - 1);
 
-    // Red diagonal cross-hatching for spar snaps
+    // Signal Red diagonal cross-hatching for spar snaps
     if (cell.broken) {
       c.save();
       c.beginPath(); c.rect(x0 + 0.5, y0 + 0.5, cw - 1, ch - 1); c.clip();
-      c.strokeStyle = 'rgba(239, 68, 68, 0.92)'; c.lineWidth = 1.6;
+      c.strokeStyle = 'rgba(212, 42, 30, 0.92)'; c.lineWidth = 1.6;
       for (let d = -ch; d < cw + ch; d += 6) {
         c.beginPath(); c.moveTo(x0 + d, y0); c.lineTo(x0 + d - ch, y0 + ch); c.stroke();
       }
       c.restore();
     }
 
-    // Amber dot for stall-exit
+    // Crisp Ochre/Ivory dot for stall-exit
     if (cell.stallExit && !cell.broken) {
-      c.fillStyle = '#fbbf24';
-      c.beginPath(); c.arc(x0 + cw - 4.5, y0 + 4.5, 2.3, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#A8620A'; c.strokeStyle = '#FAF8F4'; c.lineWidth = 1;
+      c.beginPath(); c.arc(x0 + cw - 4.5, y0 + 4.5, 2.5, 0, Math.PI * 2); c.fill(); c.stroke();
     }
 
-    // Gold star on best cell
+    // Crisp geometric diamond marker on optimal cell (zero star emoji)
     if (i === bestIdx) {
-      c.strokeStyle = '#fff'; c.lineWidth = 2;
+      const cx = x0 + cw / 2, cy = y0 + ch / 2;
+      c.strokeStyle = '#FAF8F4'; c.lineWidth = 2;
       c.strokeRect(x0 + 1.5, y0 + 1.5, cw - 3, ch - 3);
-      c.fillStyle = '#facc15'; c.font = '900 11px sans-serif'; c.textAlign = 'center';
-      c.fillText('★', x0 + cw / 2, y0 + ch / 2 + 4);
+      c.fillStyle = '#FAF8F4'; c.strokeStyle = '#14181F'; c.lineWidth = 1.2;
+      c.beginPath();
+      c.moveTo(cx, cy - 4.5); c.lineTo(cx + 4.5, cy); c.lineTo(cx, cy + 4.5); c.lineTo(cx - 4.5, cy);
+      c.closePath(); c.fill(); c.stroke();
     }
 
     if (i === activeIdx) {
-      c.strokeStyle = '#38bdf8'; c.lineWidth = 2.4;
+      c.strokeStyle = '#14181F'; c.lineWidth = 2.6;
       c.strokeRect(x0 + 1, y0 + 1, cw - 2, ch - 2);
+      c.strokeStyle = '#FAF8F4'; c.lineWidth = 1.1;
+      c.strokeRect(x0 + 2.5, y0 + 2.5, cw - 5, ch - 5);
     }
   }
 
-  // Axis ticks & labels
-  c.fillStyle = '#94a3b8'; c.font = '600 9px ui-monospace, monospace';
+  // Crisp outer plot border
+  c.strokeStyle = '#14181F'; c.lineWidth = 1;
+  c.strokeRect(padL + 0.5, padT + 0.5, gw - 1, gh - 1);
+
+  // Axis ticks & labels in archival ink
+  c.fillStyle = '#4A5260'; c.font = '500 8.5px "IBM Plex Mono", ui-monospace, monospace';
   c.textAlign = 'center';
   const xStep = sr.nx > 6 ? 2 : 1;
   for (let ix = 0; ix < sr.nx; ix += xStep) {
     c.fillText(sr.def.fmtX(sr.def.xVals[ix]), padL + (ix + 0.5) * cw, h - 18);
   }
-  c.fillStyle = '#cbd5e1'; c.font = '700 10px system-ui';
+  c.fillStyle = '#14181F'; c.font = '600 9.5px "IBM Plex Sans", sans-serif';
   c.fillText(sr.def.xLabel, padL + gw / 2, h - 4);
 
-  c.textAlign = 'right'; c.fillStyle = '#94a3b8'; c.font = '600 9px ui-monospace, monospace';
+  c.textAlign = 'right'; c.fillStyle = '#4A5260'; c.font = '500 8.5px "IBM Plex Mono", ui-monospace, monospace';
   const yStep = sr.ny > 6 ? 2 : 1;
   for (let iy = 0; iy < sr.ny; iy += yStep) {
     const yy = padT + (sr.ny - 1 - iy + 0.5) * ch + 3;
@@ -5196,7 +5656,7 @@ function renderSweepHeatmap(hoverIdx = -1) {
   }
   c.save();
   c.translate(10, padT + gh / 2); c.rotate(-Math.PI / 2);
-  c.textAlign = 'center'; c.fillStyle = '#cbd5e1'; c.font = '700 10px system-ui';
+  c.textAlign = 'center'; c.fillStyle = '#14181F'; c.font = '600 9.5px "IBM Plex Sans", sans-serif';
   c.fillText(sr.def.yLabel, 0, 0);
   c.restore();
 }
@@ -5232,7 +5692,7 @@ function inspectSweepHit(hit, showLaunchBtn = false) {
   appState.sweepSelectedIdx = hit.idx;
   renderSweepHeatmap(hit.idx);
   const { cell, sr } = hit;
-  const status = cell.broken ? '<b style="color:#f87171">⚡ SPAR SNAPPED</b>' : (cell.stallExit ? '<b style="color:#fbbf24">⚠ STALL-EXIT</b>' : '<b style="color:#4ade80">✓ CLEAN GLIDE</b>');
+  const status = cell.broken ? '<b style="color:var(--red)">SPAR SNAPPED</b>' : (cell.stallExit ? '<b style="color:var(--ochre)">STALL-EXIT</b>' : '<b style="color:var(--pine)">CLEAN GLIDE</b>');
   const tip = document.getElementById('sweepTooltip');
   tip.innerHTML =
     `<b>${sr.def.xLabel}:</b> ${sr.def.fmtX(cell.xVal)} · <b>${sr.def.yLabel}:</b> ${sr.def.fmtY(cell.yVal)}<br>` +
@@ -5241,7 +5701,7 @@ function inspectSweepHit(hit, showLaunchBtn = false) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'launch-cta sweep-launch-btn';
-    btn.textContent = '▶ Launch This Config (or tap cell again)';
+    btn.innerHTML = `${SVG_PLAY_SM}<span>LAUNCH THIS CONFIG</span>`;
     btn.onclick = () => applyAndLaunchSweepHit(hit);
     tip.appendChild(btn);
   }
@@ -5283,7 +5743,9 @@ function setTelemetryDrawerOpen(open) {
     mobBar.classList.toggle('drawer-open', open);
     mobBar.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
-  if (mobToggle) mobToggle.textContent = open ? '▼ Hide' : '▲ Charts';
+  if (mobToggle) {
+    mobToggle.innerHTML = open ? `${SVG_CHEV_DN}<span>HIDE</span>` : `${SVG_CHEV_UP}<span>CHARTS</span>`;
+  }
   if (open) {
     requestAnimationFrame(() => renderMiniCharts());
   }
@@ -5299,8 +5761,8 @@ function applyResponsiveLayoutDefaults(force = false) {
     const tip = document.getElementById('sweepTooltip');
     if (tip && !appState.sweepResult) {
       tip.innerHTML = compact || isCoarsePointer()
-        ? 'Tap or drag any cell to inspect physics telemetry. <b>Tap again (or hit Launch)</b> to fly that config!'
-        : 'Hover any cell to inspect physics telemetry. <b>Click any cell</b> to load its exact config &amp; launch!';
+        ? 'Tap or drag any cell to inspect physics telemetry. <b>Tap again (or hit Launch)</b> to fly that config.'
+        : 'Hover any cell to inspect physics telemetry. <b>Click any cell</b> to load its exact config &amp; launch.';
     }
   }
   updateManualPadVisibility();
@@ -5434,7 +5896,11 @@ function updateManualPadVisibility() {
 function updateTransportUI() {
   const btn = document.getElementById('playPauseBtn');
   const compact = isCompactMobile();
-  btn.textContent = appState.isPlaying ? (compact ? '⏸' : '⏸ Pause') : (compact ? '▶' : '▶ Play');
+  if (appState.isPlaying) {
+    btn.innerHTML = compact ? SVG_PAUSE_SM : `${SVG_PAUSE_SM}<span>Pause</span>`;
+  } else {
+    btn.innerHTML = compact ? SVG_PLAY_SM : `${SVG_PLAY_SM}<span>Play</span>`;
+  }
   btn.classList.toggle('active', appState.isPlaying);
 }
 
@@ -5450,8 +5916,8 @@ function updateGhostChips() {
   });
   const compact = isCompactMobile();
   document.getElementById('pinGhostBtn').textContent = compact
-    ? `+ Ghost (${appState.ghosts.length}/5)`
-    : `+ Pin Ghost (${appState.ghosts.length}/5)`;
+    ? `+ GHOST (${appState.ghosts.length}/5)`
+    : `+ PIN GHOST (${appState.ghosts.length}/5)`;
 }
 
 function wireEvents() {
