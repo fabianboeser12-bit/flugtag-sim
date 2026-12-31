@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1324'/%3E%3Cpath d='M8 40 L56 26 L44 38 L52 46 L34 40 L18 50 L22 39 Z' fill='%23facc15'/%3E%3C/svg%3E">
+<title>Flugtag Physics Simulator — Play &amp; Download</title>
+<style>
+  :root {
+    --bg: #070c16;
+    --card: #0f172a;
+    --card-hi: #16213a;
+    --border: #253456;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --gold: #facc15;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100dvh;
+    background: radial-gradient(circle at 50% 0%, #162c52 0%, var(--bg) 62%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .wrap { width: 100%; max-width: 780px; }
+  header { text-align: center; margin-bottom: 28px; }
+  .badge {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: clamp(28px, 6vw, 44px);
+    line-height: 1.1;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+  }
+  .sub {
+    font-size: clamp(14px, 3vw, 17px);
+    color: var(--muted);
+    max-width: 560px;
+    margin: 0 auto;
+    line-height: 1.5;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--cyan); background: var(--card-hi); }
+  .card.featured { border-color: rgba(250, 204, 21, 0.55); box-shadow: 0 10px 30px rgba(250, 204, 21, 0.08); }
+  .card-title { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .card p { font-size: 14px; color: var(--muted); line-height: 1.5; flex: 1; }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 11px;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    touch-action: manipulation;
+    transition: filter 0.15s ease;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-gold { background: var(--gold); color: #0b1120; }
+  .btn-cyan { background: var(--cyan); color: #062133; }
+  .btn-ghost {
+    background: rgba(148, 163, 184, 0.12);
+    color: var(--text);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    padding: 11px 14px;
+  }
+  .downloads {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .downloads h2 { font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+  .dl-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .stat {
+    background: rgba(15, 23, 42, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+  }
+  .stat-val { font-size: 20px; font-weight: 800; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="badge">v1.1 Calibrated Aero Physics · Phone Ready</div>
+      <h1>Red Bull Flugtag Simulator</h1>
+      <p class="sub">Real-world calibrated flight dynamics, push-crew biomechanics, wing spar breakage, and ground effect — built as both a playable 3D game and a deep 2D aero lab.</p>
+    </header>
+
+    <div class="stats">
+      <div class="stat"><div class="stat-val">79.1 m</div><div class="stat-lbl">Chicken Whisperers (WR: 78.64 m)</div></div>
+      <div class="stat"><div class="stat-val">240 Hz</div><div class="stat-lbl">RK4 Physics Integrator</div></div>
+      <div class="stat"><div class="stat-val">8 Crafts</div><div class="stat-lbl">Calibrated Presets &amp; Airfoils</div></div>
+      <div class="stat"><div class="stat-val">0 CDNs</div><div class="stat-lbl">100% Offline Bundle</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card featured">
+        <div class="card-title">🎮 3D Game Mode</div>
+        <p>Tap-to-sprint your push crew down the pier, time your lip heave, bank &amp; flare in 3D through Golden Score Rings and Thermal Updrafts, watch spars flex &amp; snap, and score points from 3 judges.</p>
+        <a href="flugtag_3d_game.html" class="btn btn-gold">Play 3D Game →</a>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧪 2D Aero Lab</div>
+        <p>Tune wingspan, airfoil, CG static margin, materials, bracing, launch gear, push crew &amp; wind. Inspect live force vectors, stall glow, ghost comparisons, forensics, and 10×10 sweep heatmaps.</p>
+        <a href="flugtag_simulator.html" class="btn btn-cyan">Open 2D Aero Lab →</a>
+      </div>
+    </div>
+
+    <section class="downloads">
+      <h2>Direct Downloads (Offline Bundles)</h2>
+      <div class="dl-list">
+        <a href="downloads/flugtag-simulator-full-bundle.zip" download class="btn btn-ghost">⬇ Full Simulator Bundle (425 KB ZIP)</a>
+        <a href="downloads/flugtag-research-and-design-docs.zip" download class="btn btn-ghost">⬇ Research &amp; Design Docs (126 KB ZIP)</a>
+      </div>
+    </section>
+
+    <footer>
+      Built with verified low-Reynolds airfoil polars, Viterna deep-stall blending, Wieselsberger ground effect, and coupled pusher inertia.
+    </footer>
+  </div>
+</body>
+</html>
